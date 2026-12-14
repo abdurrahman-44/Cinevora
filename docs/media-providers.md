@@ -11,6 +11,12 @@ $env:UV_CACHE_DIR = Join-Path $PWD ".uv-cache"
 uv run --project backend python backend/scripts/import_commons_candidate.py "File:Big Buck Bunny alt.webm"
 ```
 
-The import is idempotent by Commons file page and always sets `pending_review`. It does not approve redistribution rights, verify the file bytes, run FFprobe, test browser playback, or make a Play button available. A reviewer must verify the source license and attribution requirements; the technical verifier and real browser playback check must then pass before publication.
+The import is idempotent by Commons file page and always sets `pending_review`. It does not approve redistribution rights or make a Play button available. For a source-only technical check, run:
+
+```powershell
+uv run --project backend python backend/scripts/verify_commons_source.py "File:Big Buck Bunny alt.webm" --allow-temporary-copy
+```
+
+Use `--allow-temporary-copy` only after confirming the source license permits a temporary copy. The verifier checks an allowlisted public HTTPS host, pins requests to a resolved public IP, rejects redirects, downloads a size-bounded temporary copy, runs FFprobe locally with network protocols disabled, then removes the temporary file. Its `passed` field means transport and FFprobe checks passed; it does not store a verification record, approve rights, test seeking in the Cinevora app, or publish a title. A reviewer must record rights approval and an actual browser playback/seek result before publication.
 
 Only Wikimedia Commons metadata intake is implemented so far. Blender, Internet Archive, authorized YouTube, administrator-supplied sources, uploads, and object-storage adapters remain future work. Do not treat metadata providers as playback providers unless the source delivery mode is independently authorized and verified.

@@ -59,6 +59,8 @@ npm --prefix frontend run dev
 
 The API uses local SQLite when `DATABASE_URL` is unset. Schema creation is managed by Alembic; run the migration command after setting `DATABASE_URL` and before starting the API. Copy `.env.example` to `.env` to configure a PostgreSQL URL and other settings. The catalog endpoint is `http://localhost:8000/api/v1/movies`; the frontend is `http://localhost:3000`.
 
+On Windows, FFmpeg and FFprobe can be installed from the Gyan build distributed through Winget: `winget install --id Gyan.FFmpeg --exact`. After opening a new PowerShell session, use `uv run --project backend python backend/scripts/verify_commons_source.py "File:Big Buck Bunny alt.webm" --allow-temporary-copy` for a source-only transport and FFprobe report. Use that flag only when the source license permits a temporary copy. The verifier removes its temporary copy and does not publish the candidate.
+
 Docker Compose definitions are included, but the Docker path has not yet been run in this environment. Never commit `.env`.
 
 ### Checks
@@ -66,7 +68,7 @@ Docker Compose definitions are included, but the Docker path has not yet been ru
 ```powershell
 $env:UV_CACHE_DIR = Join-Path $PWD ".uv-cache"
 uv run --project backend --extra dev pytest -q
-uv run --project backend --extra dev ruff check backend/app backend/tests backend/alembic
+uv run --project backend --extra dev ruff check backend/app backend/tests backend/scripts backend/alembic
 npm --prefix frontend run typecheck
 npm --prefix frontend run build
 npm --prefix frontend audit

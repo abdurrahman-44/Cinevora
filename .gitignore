@@ -26,8 +26,8 @@ venv/
 # Local databases, media, logs, and generated assets
 *.db
 *.sqlite*
-media/
-uploads/
+/media/
+/uploads/
 *.mp4
 *.mkv
 *.mov

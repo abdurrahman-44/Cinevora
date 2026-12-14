@@ -44,9 +44,19 @@ Updated: 2026-12-14
 - [x] Live metadata request returned Big Buck Bunny alt.webm metadata: CC BY 3.0, Blender Foundation, 2008, and a Commons-hosted WebM source URL.
 - [x] `backend/scripts/import_commons_candidate.py --help` ran from the documented repository-root command path.
 - [x] Source-only verification: Commons metadata and a one-byte `206` Range response passed; an isolated browser decoded frames, advanced playback time, and paused/resumed.
-- [ ] A seek to 4:58 moved the playhead but remained buffering after 8 seconds; this is not a passing seek check. FFprobe inspection and Cinevora app playback/progress verification remain outstanding.
+- [ ] A seek to 4:58 moved the playhead but remained buffering after 8 seconds; this is not a passing seek check. Cinevora app playback/progress verification remains outstanding.
 - [ ] The candidate has not been inserted in the application database; no rights approval is recorded. It is not published. See `docs/media-verification-report.md`.
 - [ ] Blender, Internet Archive, YouTube embed, local upload, and S3 adapters remain unimplemented.
+
+## Phase 5 — Source technical verification
+
+- [x] Add an HTTPS source validator with exact host allowlisting, public DNS checks, pinned-IP TLS, redirects rejected, and a one-byte range request.
+- [x] Add a size-bounded temporary download for explicitly permitted probes, then run FFprobe on the local file with network protocols disabled; delete the temporary copy after inspection.
+- [x] Add an FFprobe runner with timeout, stream/duration/resolution parsing, and browser codec checks; add a Commons source CLI.
+- [x] Install Gyan FFmpeg 9.1 through Winget; `ffprobe -version` returned `9.1-full_build`.
+- [x] Live verifier result: transport passed (206, video/webm, range supported, 93,192,761 bytes); FFprobe passed (VP9/Opus, 1280×720, 596.501 seconds).
+- [x] Verifier unit tests: **9 passed**; full backend suite: **16 passed**; Ruff: **All checks passed**.
+- [ ] Verification is CLI-only: results are not persisted in the database or connected to a rights approval/publication workflow. The failed distant seek and missing Cinevora app playback test still block publishing this title.
 
 ## Verified media
 
@@ -54,11 +64,11 @@ Updated: 2026-12-14
 - Imported titles: **0**.
 - No source has yet passed rights review and actual playback verification.
 - The Blender Studio official films page was reviewed as a candidate source directory; no individual media source was imported or verified.
-- Wikimedia Commons lists Big Buck Bunny alt.webm under CC BY 3.0 with Blender Foundation listed as author; this remains an unimported candidate until its direct source passes technical and browser playback checks.
+- Wikimedia Commons lists Big Buck Bunny alt.webm under CC BY 3.0 with Blender Foundation attribution; source technical checks pass, but the unimported candidate remains unpublished because browser seek and app-level playback have not passed.
 
 ## Blockers and remaining work
 
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; the local sessions were stopped to isolate the current test run. The API used SQLite rather than PostgreSQL.
 - A browser visual check was attempted but the local browser connector session expired; no screenshot was captured.
-- No FFmpeg/FFprobe executable is installed, so source-level stream inspection and decoded-frame verification have not been run. No movie is published.
+- FFmpeg/FFprobe is now installed. The candidate's distant browser seek did not resume, and technical results still need database persistence and app-level publication gating. No movie is published.
