@@ -6,7 +6,7 @@ Cinevora is a free-to-watch streaming platform foundation focused on rights-clea
 
 ## Current status
 
-The repository currently contains the Cinevora brand foundation, a responsive catalog page, a basic HTML5 watch route, a FastAPI catalog API, a SQLAlchemy movie record with rights/provenance fields, local Docker Compose definitions, and API regression tests. The frontend displays only API records marked verified and shows an empty or unavailable state otherwise. No films are imported, so there is no current playback content. Authentication, independent source verification, real movie imports, persistent playback progress, and the remaining platform workflows are not implemented yet.
+The repository currently contains the Cinevora brand foundation, a responsive catalog page, a basic HTML5 watch route, a FastAPI catalog API, an Alembic-managed SQLAlchemy catalog schema, local Docker Compose definitions, and API/migration regression tests. The frontend displays only API records marked verified and shows an empty or unavailable state otherwise. No films are imported, so there is no current playback content. Authentication, independent source verification, real movie imports, persistent playback progress, and the remaining platform workflows are not implemented yet.
 
 ## Intended architecture
 
@@ -29,7 +29,7 @@ Next.js frontend ───────── FastAPI API
 - PostgreSQL 16 and Redis 7 (or Docker Compose)
 - FFmpeg/FFprobe for local media inspection and processing
 
-The current Windows environment has Node.js/npm, but Python, Docker, and GitHub CLI are unavailable. Consequently backend execution, containers, and authenticated GitHub publishing cannot currently be verified.
+The current Windows environment has Node.js/npm and Python 3.14.5 through `uv`. Docker, PostgreSQL, Redis, and GitHub CLI are unavailable locally. Backend tests use SQLite; Docker deployment and PostgreSQL runtime behavior are not yet verified.
 
 ## Planned repository layout
 
@@ -43,11 +43,12 @@ Public accessibility does not establish redistribution rights. Blender Studio id
 
 ### Run locally
 
-With Python 3.12+, `uv`, Node.js 20+, and npm installed, start the API and frontend in separate PowerShell windows:
+With Python 3.12+, `uv`, Node.js 20+, and npm installed, prepare the SQLite schema and start the API and frontend in separate PowerShell windows:
 
 ```powershell
 $env:UV_CACHE_DIR = Join-Path $PWD ".uv-cache"
-uv sync --project backend --extra dev --python 3.12
+uv sync --project backend --extra dev
+uv run --project backend alembic -c backend/alembic.ini upgrade head
 uv run --project backend uvicorn app.main:app --app-dir backend --reload
 ```
 
@@ -56,7 +57,7 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
-The API uses local SQLite when `DATABASE_URL` is unset. Copy `.env.example` to `.env` to configure a PostgreSQL URL and other settings. The catalog endpoint is `http://localhost:8000/api/v1/movies`; the frontend is `http://localhost:3000`.
+The API uses local SQLite when `DATABASE_URL` is unset. Schema creation is managed by Alembic; run the migration command after setting `DATABASE_URL` and before starting the API. Copy `.env.example` to `.env` to configure a PostgreSQL URL and other settings. The catalog endpoint is `http://localhost:8000/api/v1/movies`; the frontend is `http://localhost:3000`.
 
 Docker Compose definitions are included, but the Docker path has not yet been run in this environment. Never commit `.env`.
 
@@ -65,7 +66,7 @@ Docker Compose definitions are included, but the Docker path has not yet been ru
 ```powershell
 $env:UV_CACHE_DIR = Join-Path $PWD ".uv-cache"
 uv run --project backend --extra dev pytest -q
-uv run --project backend --extra dev ruff check backend/app backend/tests
+uv run --project backend --extra dev ruff check backend/app backend/tests backend/alembic
 npm --prefix frontend run typecheck
 npm --prefix frontend run build
 npm --prefix frontend audit

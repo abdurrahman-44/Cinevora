@@ -25,15 +25,26 @@ Updated: 2026-12-14
 - [ ] Docker build not run.
 - [ ] Complete linting, migrations, independent media verification, source imports, playback testing with licensed media, authentication, remaining platform features, and deployment validation.
 
+## Phase 3 — Database migrations (foundation slice)
+
+- [x] Add an Alembic migration for the catalog schema and a migration regression test.
+- [x] Make application schema creation explicit through Alembic; API startup no longer creates tables implicitly.
+- [x] Production API container runs migrations before Uvicorn; production Compose waits for PostgreSQL health.
+- [x] Backend tests: **4 passed** (Python 3.14.5; the ASGI test command required local loopback access outside the restricted sandbox).
+- [x] Ruff: **All checks passed** for backend app, tests, and Alembic files.
+- [ ] PostgreSQL and Docker migration/runtime verification remain blocked by missing local Docker/PostgreSQL tooling.
+
 ## Verified media
 
 - Published playable titles: **0**.
 - Imported titles: **0**.
 - No source has yet passed rights review and actual playback verification.
 - The Blender Studio official films page was reviewed as a candidate source directory; no individual media source was imported or verified.
+- Wikimedia Commons lists Big Buck Bunny alt.webm under CC BY 3.0 with Blender Foundation listed as author; this remains an unimported candidate until its direct source passes technical and browser playback checks.
 
 ## Blockers and remaining work
 
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
-- Frontend and API are running locally at `http://localhost:3000` and `http://localhost:8000`; the API uses SQLite rather than PostgreSQL.
+- Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; the local sessions were stopped to isolate the current test run. The API used SQLite rather than PostgreSQL.
 - A browser visual check was attempted but the local browser connector session expired; no screenshot was captured.
+- No FFmpeg/FFprobe executable is installed, so source-level stream inspection and decoded-frame verification have not been run. No movie is published.

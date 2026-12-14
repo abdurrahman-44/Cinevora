@@ -11,3 +11,6 @@
 - Verify the API slice with 3 passing tests and a clean Ruff check.
 - Start the local API and frontend successfully; health/catalog requests and frontend HTTP response were verified.
 - Add dependency audit steps for npm and Python packages to CI.
+- Add an Alembic initial catalog migration and migration regression test; remove implicit schema creation from API startup so development and production use the same migration path.
+- Add a PostgreSQL health check and wait condition to production Compose before starting the API.
+- Verify backend suite: 4 passed; Ruff: all checks passed. Migration test used isolated SQLite; PostgreSQL and Docker were unavailable.
