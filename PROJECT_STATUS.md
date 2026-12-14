@@ -34,6 +34,20 @@ Updated: 2026-12-14
 - [x] Ruff: **All checks passed** for backend app, tests, and Alembic files.
 - [ ] PostgreSQL and Docker migration/runtime verification remain blocked by missing local Docker/PostgreSQL tooling.
 
+## Phase 4 — Content provider intake (first provider)
+
+- [x] Implement Wikimedia Commons metadata retrieval using MediaWiki `imageinfo` and `extmetadata`.
+- [x] Require a direct HTTPS `upload.wikimedia.org` video, license name/URL, rights holder, and attribution; cap metadata response size.
+- [x] Add idempotent import code and a PowerShell-compatible command that always creates `pending_review` records.
+- [x] Provider tests: **3 passed** for normalized metadata, missing rights/non-video rejection, idempotent persistence, and hidden review status; complete backend suite: **7 passed**.
+- [x] Ruff: **All checks passed** for app, provider, tests, scripts, and Alembic files.
+- [x] Live metadata request returned Big Buck Bunny alt.webm metadata: CC BY 3.0, Blender Foundation, 2008, and a Commons-hosted WebM source URL.
+- [x] `backend/scripts/import_commons_candidate.py --help` ran from the documented repository-root command path.
+- [x] Source-only verification: Commons metadata and a one-byte `206` Range response passed; an isolated browser decoded frames, advanced playback time, and paused/resumed.
+- [ ] A seek to 4:58 moved the playhead but remained buffering after 8 seconds; this is not a passing seek check. FFprobe inspection and Cinevora app playback/progress verification remain outstanding.
+- [ ] The candidate has not been inserted in the application database; no rights approval is recorded. It is not published. See `docs/media-verification-report.md`.
+- [ ] Blender, Internet Archive, YouTube embed, local upload, and S3 adapters remain unimplemented.
+
 ## Verified media
 
 - Published playable titles: **0**.

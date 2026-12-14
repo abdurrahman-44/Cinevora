@@ -6,7 +6,7 @@ Cinevora is a free-to-watch streaming platform foundation focused on rights-clea
 
 ## Current status
 
-The repository currently contains the Cinevora brand foundation, a responsive catalog page, a basic HTML5 watch route, a FastAPI catalog API, an Alembic-managed SQLAlchemy catalog schema, local Docker Compose definitions, and API/migration regression tests. The frontend displays only API records marked verified and shows an empty or unavailable state otherwise. No films are imported, so there is no current playback content. Authentication, independent source verification, real movie imports, persistent playback progress, and the remaining platform workflows are not implemented yet.
+The repository currently contains the Cinevora brand foundation, a responsive catalog page, a basic HTML5 watch route, a FastAPI catalog API, an Alembic-managed SQLAlchemy catalog schema, a review-only Wikimedia Commons metadata importer, local Docker Compose definitions, and API/provider/migration regression tests. The frontend displays only API records marked verified and shows an empty or unavailable state otherwise. No films are published as playable. Authentication, automated source verification, end-to-end playback in the Cinevora app, persistent playback progress, and the remaining platform workflows are not implemented yet.
 
 ## Intended architecture
 
@@ -37,7 +37,7 @@ The current Windows environment has Node.js/npm and Python 3.14.5 through `uv`. 
 
 ## Content rights
 
-Public accessibility does not establish redistribution rights. Blender Studio identifies open movie projects on its [official films page](https://studio.blender.org/films/); each title's license and permitted delivery method still need checking before publication. TMDB, when configured, supplies metadata only and never video. Sources with unclear rights stay in review.
+Public accessibility does not establish redistribution rights. Blender Studio identifies open movie projects on its [official films page](https://studio.blender.org/films/); each title's license and permitted delivery method still need checking before publication. TMDB, when configured, supplies metadata only and never video. Sources with unclear rights stay in review. The Commons importer records metadata only and always creates candidates in `pending_review`; see [media provider intake](docs/media-providers.md).
 
 ## Setup
 

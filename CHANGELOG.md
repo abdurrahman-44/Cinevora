@@ -14,3 +14,5 @@
 - Add an Alembic initial catalog migration and migration regression test; remove implicit schema creation from API startup so development and production use the same migration path.
 - Add a PostgreSQL health check and wait condition to production Compose before starting the API.
 - Verify backend suite: 4 passed; Ruff: all checks passed. Migration test used isolated SQLite; PostgreSQL and Docker were unavailable.
+- Add a Wikimedia Commons metadata adapter and idempotent candidate importer that requires license, holder, attribution, and direct HTTPS video metadata and never approves or publishes imported content.
+- Validate the Commons adapter against the live Big Buck Bunny alt.webm metadata API; a one-byte Range request returned 206 with WebM headers. An isolated browser decoded and played frames, advanced time, and paused/resumed, but distant seeking remained stuck buffering; FFprobe and app playback are outstanding. See `docs/media-verification-report.md`.
