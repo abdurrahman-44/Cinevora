@@ -8,7 +8,7 @@ Updated: 2026-12-14
 - [x] Confirmed Git 2.53.0, Node v26.13.1, npm 11.20.0.
 - [x] Added secret/media/dependency exclusions and project instructions.
 - [x] Confirmed no GitHub CLI, Docker CLI, PostgreSQL CLI, or Redis CLI is available. Python 3.14.5 was later found via `uv`'s managed interpreter.
-- [x] Verified remote was empty, pushed the initial commit, and confirmed remote `main` points to `c07f8d87af30a4a42900fd48ae71b88a4e7a7610`.
+- [x] Verified remote was empty and pushed the initial foundation and validation commits to `main` (`c07f8d8`, `4125e8f`).
 
 ## Phase 2 — Brand and foundation slice
 
