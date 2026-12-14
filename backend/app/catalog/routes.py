@@ -9,7 +9,7 @@ router = APIRouter(prefix="/movies", tags=["catalog"])
 
 
 @router.get("", response_model=list[MoviePublic])
-def list_movies(session: Session = Depends(get_db)) -> list[MoviePublic]:
+def list_movies(session: Session = Depends(get_db)) -> list[MoviePublic]:  # noqa: B008
     movies = repository.list_verified_movies(session)
     return [
         MoviePublic(
@@ -26,7 +26,7 @@ def list_movies(session: Session = Depends(get_db)) -> list[MoviePublic]:
 
 
 @router.get("/{movie_id}", response_model=MoviePublic)
-def get_movie(movie_id: str, session: Session = Depends(get_db)) -> MoviePublic:
+def get_movie(movie_id: str, session: Session = Depends(get_db)) -> MoviePublic:  # noqa: B008
     movie = repository.get_verified_movie(session, movie_id)
     if movie is None:
         raise HTTPException(status_code=404, detail="Movie not found")

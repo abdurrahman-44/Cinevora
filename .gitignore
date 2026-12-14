@@ -14,12 +14,14 @@ out/
 dist/
 build/
 __pycache__/
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 *.py[cod]
 .venv/
 venv/
+.uv-cache/
 
 # Local databases, media, logs, and generated assets
 *.db

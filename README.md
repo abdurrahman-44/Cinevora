@@ -41,7 +41,35 @@ Public accessibility does not establish redistribution rights. Blender Studio id
 
 ## Setup
 
-Install prerequisites, copy `.env.example` to `.env`, and then use `docker compose up --build` from the repository root. The local catalog endpoint is `http://localhost:8000/api/v1/movies`; the frontend is `http://localhost:3000`. This Docker path has not yet been run in the current environment. Never commit `.env`.
+### Run locally
+
+With Python 3.12+, `uv`, Node.js 20+, and npm installed, start the API and frontend in separate PowerShell windows:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD ".uv-cache"
+uv sync --project backend --extra dev --python 3.12
+uv run --project backend uvicorn app.main:app --app-dir backend --reload
+```
+
+```powershell
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
+
+The API uses local SQLite when `DATABASE_URL` is unset. Copy `.env.example` to `.env` to configure a PostgreSQL URL and other settings. The catalog endpoint is `http://localhost:8000/api/v1/movies`; the frontend is `http://localhost:3000`.
+
+Docker Compose definitions are included, but the Docker path has not yet been run in this environment. Never commit `.env`.
+
+### Checks
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path $PWD ".uv-cache"
+uv run --project backend --extra dev pytest -q
+uv run --project backend --extra dev ruff check backend/app backend/tests
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
+npm --prefix frontend audit
+```
 
 ## Security
 

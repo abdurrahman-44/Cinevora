@@ -52,9 +52,10 @@ def client_with_test_db() -> tuple[TestClient, sessionmaker[Session]]:
 def test_health_endpoint() -> None:
     client, _ = client_with_test_db()
     try:
-        response = client.get("/health")
-        assert response.status_code == 200
-        assert response.json() == {"status": "ok"}
+        with client:
+            response = client.get("/health")
+            assert response.status_code == 200
+            assert response.json() == {"status": "ok"}
     finally:
         app.dependency_overrides.clear()
         client.close()
@@ -72,10 +73,11 @@ def test_catalog_only_returns_verified_titles() -> None:
             )
             session.commit()
 
-        response = client.get("/api/v1/movies")
-        assert response.status_code == 200
-        assert [movie["title"] for movie in response.json()] == ["Cleared film"]
-        assert response.json()[0]["playback_url"] == "https://media.example.invalid/film.mp4"
+        with client:
+            response = client.get("/api/v1/movies")
+            assert response.status_code == 200
+            assert [movie["title"] for movie in response.json()] == ["Cleared film"]
+            assert response.json()[0]["playback_url"] == "https://media.example.invalid/film.mp4"
     finally:
         app.dependency_overrides.clear()
         client.close()
@@ -90,8 +92,9 @@ def test_unverified_movie_is_not_available_by_id() -> None:
             session.commit()
             movie_id = movie.id
 
-        response = client.get(f"/api/v1/movies/{movie_id}")
-        assert response.status_code == 404
+        with client:
+            response = client.get(f"/api/v1/movies/{movie_id}")
+            assert response.status_code == 404
     finally:
         app.dependency_overrides.clear()
         client.close()
