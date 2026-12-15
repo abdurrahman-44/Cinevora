@@ -26,6 +26,12 @@ services:
       APP_ENV: production
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?Set POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cinevora}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?Set ALLOWED_ORIGINS}
+      FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       MEDIA_STORAGE_DIR: /var/lib/cinevora/media
       MEDIA_ALLOWED_HOSTS: ${MEDIA_ALLOWED_HOSTS:-upload.wikimedia.org,video.blender.org}
     volumes: ["media_data:/var/lib/cinevora/media"]

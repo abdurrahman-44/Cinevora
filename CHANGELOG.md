@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Argon2id accounts, rotating HTTP only sessions, password reset email, role permissions, device management, and isolated viewer profiles with optional PINs. Add account screens and an interactive administrator bootstrap command.
+
 - Redesign the homepage with a responsive cinematic feature, accessible catalog search and states, original branding, and an attributed Blender film still.
 
 - Add curated Blender intake and checksum addressed local MP4 delivery with range support and a publication service. Publish one locally stored, rights and playback verified Big Buck Bunny release; add migration `20261215_04`, attribution on the watch page, and operator review commands. Backend: 42 passed; local review and public catalog browser checks passed.

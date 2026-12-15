@@ -21,7 +21,7 @@ def _asset_matches(path: Path, _size: int, _modified_ns: int, digest: str) -> bo
 
 
 @router.api_route("/{digest}", methods=["GET", "HEAD"])
-def serve_media(digest: str, request: Request, session: Session = Depends(get_db)):  # noqa: B008
+def serve_media(digest: str, request: Request, session: Session = Depends(get_db)):
     settings = get_settings()
     if not SHA256.fullmatch(digest):
         raise HTTPException(status_code=404)

@@ -1,0 +1,36 @@
+import { expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+test("registers, manages profiles and signs back in through the real API", async ({ page }) => {
+  test.skip(process.env.CINEVORA_TEST_ACCOUNTS !== "1", "Requires an isolated account API");
+  const email = `browser-${randomUUID()}@example.com`;
+  const password = "Mountain lanterns travel 527!";
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Viewer name").fill("Browser viewer");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/^Password/).fill(password);
+  await page.getByRole("button", { name: "Create account" }).last().click();
+  await expect(page.getByRole("heading", { name: email })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Browser viewer" })).toBeVisible();
+  await page.getByRole("button", { name: "Add profile" }).click();
+  await page.getByLabel("Display name").fill("Family viewer");
+  await page.getByLabel("Set a PIN (optional)").fill("2468");
+  await page.getByLabel("Account password").fill(password);
+  await page.getByRole("button", { name: "Save profile" }).click();
+  const family = page.getByRole("article").filter({ hasText: "Family viewer" });
+  await expect(family).toBeVisible();
+  await family.getByRole("button", { name: "Use profile" }).click();
+  await page.getByLabel("Profile PIN").fill("2468");
+  await page.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(family.getByRole("button", { name: "Selected" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).last().click();
+  await expect(page.getByRole("heading", { name: email })).toBeVisible();
+  await page.getByRole("button", { name: "Delete account" }).click();
+  await page.getByLabel("Confirm account password").fill(password);
+  await page.getByRole("button", { name: "Confirm deletion" }).click();
+  await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
+});

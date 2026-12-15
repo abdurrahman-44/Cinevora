@@ -1,7 +1,11 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app import catalog  # noqa: F401 - ensures catalog models are registered
+from app.accounts.profiles import router as profiles_router
+from app.accounts.routes import router as accounts_router
 from app.catalog.routes import router as catalog_router
 from app.core.config import get_settings
 from app.media.routes import router as media_router
@@ -13,12 +17,30 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings.allowed_origins.split(",")],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
     expose_headers=["Accept-Ranges", "Content-Range", "Content-Length"],
 )
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(media_router, prefix="/api/v1")
+app.include_router(accounts_router, prefix="/api/v1")
+app.include_router(profiles_router, prefix="/api/v1")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_request, error: RequestValidationError):
+    # Validation responses must never echo passwords, PINs, or reset tokens.
+    details = [{key: item[key] for key in ("loc", "msg", "type")} for item in error.errors()]
+    return JSONResponse(status_code=422, content={"detail": details})
+
+
+@app.middleware("http")
+async def account_cache_headers(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith(("/api/v1/auth", "/api/v1/profiles")):
+        response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @app.get("/health", tags=["operations"])

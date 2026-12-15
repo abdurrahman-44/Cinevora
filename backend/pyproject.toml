@@ -9,6 +9,7 @@ requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115,<1", "uvicorn[standard]>=0.32,<1", "sqlalchemy>=2.0,<3",
   "psycopg[binary]>=3.2,<4", "pydantic-settings>=2.6,<3", "alembic>=1.14,<2",
+  "argon2-cffi>=25,<26", "email-validator>=2.2,<3",
 ]
 
 [project.optional-dependencies]
@@ -17,6 +18,9 @@ dev = ["pytest>=8.3,<9", "httpx2>=2,<3", "ruff>=0.8,<1"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.setuptools.packages.find]
 where = ["."]

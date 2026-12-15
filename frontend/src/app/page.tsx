@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUpRight, Clapperboard, Play, Search, ShieldCheck } from "lucide-react";
+import { AccountLink } from "@/components/AccountLink";
 import styles from "./home.module.css";
 
 type Movie = {
@@ -79,7 +80,7 @@ export default function Home() {
     <header className={styles.header}>
       <a href="#home" aria-label="Cinevora home"><Brand /></a>
       <nav className={styles.nav} aria-label="Main navigation"><a href="#catalog">Discover</a><a href="#about">Our promise</a></nav>
-      <a className={styles.browse} href="#catalog">Browse films <ArrowDown size={15} /></a>
+      <AccountLink className={styles.browse} />
     </header>
     <FeaturedFilm movie={movies[0]} />
     <section className={styles.catalog} id="catalog" aria-labelledby="catalog-title">

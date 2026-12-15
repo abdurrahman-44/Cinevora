@@ -11,6 +11,13 @@ class Settings(BaseSettings):
     ffprobe_path: str = "ffprobe"
     media_storage_dir: str = "media/verified"
     media_review_enabled: bool = False
+    cookie_secure: bool = False
+    frontend_url: str = "http://localhost:3000"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

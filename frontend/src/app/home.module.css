@@ -115,7 +115,8 @@
   .brand { font-size: 12px; gap: 7px; }
   .mark { width: 27px; height: 27px; }
   .nav { gap: 14px; font-size: 12px; }
-  .browse { display: none; }
+  .browse { padding: 8px; }
+  .browse span { display: none; }
   .hero { padding-top: 48px; padding-bottom: 44px; }
   .hero h1 { font-size: clamp(45px, 12vw, 64px); margin: 20px 0; }
   .actions { gap: 14px; }

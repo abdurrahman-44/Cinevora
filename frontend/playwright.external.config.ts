@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 
 const localAsset = process.env.CINEVORA_REVIEW_LOCAL_ASSET;
 const publicCatalog = process.env.CINEVORA_TEST_PUBLIC_CATALOG === "1";
+const accounts = process.env.CINEVORA_TEST_ACCOUNTS === "1";
 
 export default defineConfig({
   testDir: "./tests/external",
@@ -19,8 +20,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: [
-    ...(localAsset || publicCatalog ? [{
-      command: "uv run --project backend uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000",
+    ...(localAsset || publicCatalog || accounts ? [{
+      command: accounts ? "uv run --project backend python backend/scripts/run_test_api.py" : "uv run --project backend uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000",
       cwd: resolve(".."), url: "http://127.0.0.1:8000/health", reuseExistingServer: false,
       env: { APP_ENV: "development", MEDIA_REVIEW_ENABLED: publicCatalog ? "false" : "true",
         ALLOWED_ORIGINS: "http://127.0.0.1:3001" }, timeout: 120_000,

@@ -19,13 +19,13 @@ def public_movie(movie) -> MoviePublic:
 
 
 @router.get("", response_model=list[MoviePublic])
-def list_movies(session: Session = Depends(get_db)) -> list[MoviePublic]:  # noqa: B008
+def list_movies(session: Session = Depends(get_db)) -> list[MoviePublic]:
     movies = repository.list_verified_movies(session)
     return [public_movie(movie) for movie in movies]
 
 
 @router.get("/{movie_id}", response_model=MoviePublic)
-def get_movie(movie_id: str, session: Session = Depends(get_db)) -> MoviePublic:  # noqa: B008
+def get_movie(movie_id: str, session: Session = Depends(get_db)) -> MoviePublic:
     movie = repository.get_verified_movie(session, movie_id)
     if movie is None:
         raise HTTPException(status_code=404, detail="Movie not found")

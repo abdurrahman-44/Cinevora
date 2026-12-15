@@ -117,6 +117,15 @@ Updated: 2026-12-15
 - [x] Frontend production build and TypeScript checks passed. Playwright: **6 passed**, including mobile navigation, catalog filtering, retry, and the existing playback checks.
 - [x] Ruff passed. The default backend run was **41 passed, 1 skipped**; with the installed FFprobe explicitly configured, **42 passed**.
 
+## Phase 12 — Accounts and profiles
+
+- [x] Add Argon2id registration and login, short lived opaque access tokens, rotating refresh tokens with replay revocation, logout, device sessions, password reset, and account deletion.
+- [x] Add role and permission tables, server side permission checks, an interactive super administrator bootstrap command, and viewer profiles with ownership checks, preferences, age limits, and temporary PIN unlocks.
+- [x] Add account and profile screens, session management, cookie protections, trusted origin checks, credential throttling, and optional SMTP reset delivery configuration.
+- [x] SQLite migration checks and backend suite: **47 passed**; Ruff, TypeScript, and the production frontend build passed. npm audit reported zero vulnerabilities. Live Playwright account flow: **1 passed** against an isolated API and database, covering registration, PIN unlock, signout, login, and deletion.
+- [x] The additive account migration and Alembic schema check passed on the ignored local catalog database.
+- [ ] Email verification is optional and not implemented. SMTP delivery and PostgreSQL behavior have not been verified with external services. Age limits are stored; catalog enforcement awaits content ratings and scoped discovery.
+
 ## Verified media
 
 - Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.
@@ -127,4 +136,4 @@ Updated: 2026-12-15
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; the local sessions were stopped to isolate the current test run. The API used SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Authentication, profiles, search and discovery, watchlists, recommendations, administration, creator workflows, watch parties, PWA, and deployment validation remain to be implemented.
+- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Series, search and discovery, watchlists, recommendations, administration, creator workflows, watch parties, PWA, and deployment validation remain to be implemented. Accounts and profiles are covered in Phase 12.
