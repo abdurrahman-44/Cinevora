@@ -16,7 +16,7 @@ def import_candidate(session: Session, candidate: MovieCandidate) -> tuple[Movie
         description=candidate.description,
         release_year=candidate.release_year,
         genres="",
-        poster_url=None,
+        poster_url=candidate.poster_url,
         playback_url=candidate.playback_url,
         source_provider=candidate.source_provider,
         source_url=candidate.source_url,

@@ -25,6 +25,7 @@ def test_blender_source_is_a_review_candidate_with_provenance():
     assert candidate.rights_holder == "Blender Foundation"
     assert candidate.source_provider == "blender_open_movies"
     assert candidate.playback_url.endswith("-480.mp4")
+    assert candidate.poster_url == "/artwork/big-buck-bunny-90s.webp"
 
 
 @pytest.mark.parametrize("field,value", [

@@ -32,6 +32,7 @@ class Project:
     attribution: str
     rights_reference: str
     description: str
+    poster_url: str | None = None
 
 
 # Curated from the project license page and the official channel. Add new entries
@@ -46,6 +47,7 @@ PROJECTS = {
         attribution="© copyright 2008, Blender Foundation / www.bigbuckbunny.org",
         rights_reference="https://peach.blender.org/about/",
         description="A gentle giant rabbit faces three mischievous rodents who disrupt his peaceful day.",
+        poster_url="/artwork/big-buck-bunny-90s.webp",
     ),
 }
 
@@ -89,6 +91,7 @@ def normalize_blender_response(video_id: str, payload: dict, resolution: int = 4
         source_provider="blender_open_movies", source_url=f"https://video.blender.org/videos/watch/{video_id}",
         playback_url=playback_url, license_type="CC BY 3.0", license_url=project.license_url,
         rights_holder=project.rights_holder, attribution=project.attribution,
+        poster_url=project.poster_url,
     )
 
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Redesign the homepage with a responsive cinematic feature, accessible catalog search and states, original branding, and an attributed Blender film still.
+
 - Add curated Blender intake and checksum addressed local MP4 delivery with range support and a publication service. Publish one locally stored, rights and playback verified Big Buck Bunny release; add migration `20261215_04`, attribution on the watch page, and operator review commands. Backend: 42 passed; local review and public catalog browser checks passed.
 
 - Add bounded HLS VOD verification with pinned HTTPS, per-resource checks, local FFprobe samples, persisted evidence, and migration `20261215_03`. Backend suite: 33 passed, including real FFprobe on synthetic samples.

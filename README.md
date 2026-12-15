@@ -6,7 +6,7 @@ Cinevora is a free-to-watch streaming platform focused on rights-cleared media, 
 
 ## Current status
 
-The repository contains a responsive verified-only catalog, FastAPI API, Alembic evidence tables, Blender and Wikimedia Commons intake, direct and restricted HLS verification, local MP4 delivery, and an HTML5/HLS.js player. The player has seek, skip, speed, resume, and HLS track controls; guest progress is browser-local. Authentication, cross-device progress, the operator dashboard, and other platform features remain in development. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+The repository contains a responsive cinematic verified-only catalog, FastAPI API, Alembic evidence tables, Blender and Wikimedia Commons intake, direct and restricted HLS verification, local MP4 delivery, and an HTML5/HLS.js player. The player has seek, skip, speed, resume, and HLS track controls; guest progress is browser-local. Authentication, cross-device progress, the operator dashboard, and other platform features remain in development. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Intended architecture
 
@@ -37,7 +37,7 @@ The current Windows environment has Node.js/npm and Python 3.14.5 through `uv`. 
 
 ## Content rights
 
-Public accessibility does not establish redistribution rights. Each title needs license, attribution and playback review. The locally published Big Buck Bunny is from the [official Blender channel](https://video.blender.org/videos/watch/6402b77c-b61f-4a06-96ca-c8420a2becf4), licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); the [project license](https://peach.blender.org/about/) and full credits were reviewed. See [verification report](docs/media-verification-report.md) and [local media operations](docs/local-media.md). The Commons candidate remains unpublished. TMDB metadata is never a video source.
+Public accessibility does not establish redistribution rights. Each title needs license, attribution and playback review. The locally published Big Buck Bunny is from the [official Blender channel](https://video.blender.org/videos/watch/6402b77c-b61f-4a06-96ca-c8420a2becf4), licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); the [project license](https://peach.blender.org/about/) and full credits were reviewed. See [verification report](docs/media-verification-report.md), [artwork attribution](docs/artwork.md), and [local media operations](docs/local-media.md). The Commons candidate remains unpublished. TMDB metadata is never a video source.
 
 ## Setup
 

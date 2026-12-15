@@ -13,3 +13,4 @@ class MovieCandidate:
     license_url: str
     rights_holder: str
     attribution: str
+    poster_url: str | None = None

@@ -110,6 +110,13 @@ Updated: 2026-12-15
 - [ ] The remote 480p source stalled on seek; it is not published. Direct 240p delivery also stalled near the end in one run, so the verified local copy is used.
 - [ ] Docker volume configuration is prepared but Docker and PostgreSQL have not been run.
 
+## Phase 11 — Cinematic catalog presentation
+
+- [x] Replace the homepage with a responsive cinematic feature, original brand mark, keyboard accessible catalog cards, search, retry, and empty states.
+- [x] Add an attributed 17 KB Big Buck Bunny still and curated artwork metadata. The still is documented in [artwork provenance](docs/artwork.md); the video remains outside Git.
+- [x] Frontend production build and TypeScript checks passed. Playwright: **6 passed**, including mobile navigation, catalog filtering, retry, and the existing playback checks.
+- [x] Ruff passed. The default backend run was **41 passed, 1 skipped**; with the installed FFprobe explicitly configured, **42 passed**.
+
 ## Verified media
 
 - Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.
