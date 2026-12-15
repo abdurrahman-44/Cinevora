@@ -2,11 +2,11 @@
 
 **Unlimited Entertainment. Zero Subscriptions.**
 
-Cinevora is a free-to-watch streaming platform foundation focused on rights-cleared media, source provenance, and honest playback verification. The repository is at its initial foundation stage. No film is currently published as playable: each source must pass rights review and technical playback checks before it appears in the catalogue.
+Cinevora is a free-to-watch streaming platform focused on rights-cleared media, source provenance, and playback verification. Its local review database contains one verified Blender film; media and databases are excluded from Git and must be provisioned per deployment.
 
 ## Current status
 
-The repository currently contains the Cinevora brand foundation, a responsive verified-only catalog, a FastAPI catalog API, Alembic-managed catalog/evidence tables, a review-only Wikimedia Commons importer, direct and restricted HLS source verifiers, and an HTML5/HLS.js player. The player has seek, skip, speed, resume, and HLS quality and track controls; guest progress is stored in the current browser only. Development-only synthetic fixtures power repeatable Playwright playback tests and are excluded from the catalog. No films are published as playable. Authentication, database-backed/cross-device progress, the operator review workflow, and the remaining platform features are not implemented yet.
+The repository contains a responsive verified-only catalog, FastAPI API, Alembic evidence tables, Blender and Wikimedia Commons intake, direct and restricted HLS verification, local MP4 delivery, and an HTML5/HLS.js player. The player has seek, skip, speed, resume, and HLS track controls; guest progress is browser-local. Authentication, cross-device progress, the operator dashboard, and other platform features remain in development. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Intended architecture
 
@@ -37,7 +37,7 @@ The current Windows environment has Node.js/npm and Python 3.14.5 through `uv`. 
 
 ## Content rights
 
-Public accessibility does not establish redistribution rights. Blender Studio identifies open movie projects on its [official films page](https://studio.blender.org/films/); each title's license and permitted delivery method still need checking before publication. TMDB, when configured, supplies metadata only and never video. Sources with unclear rights stay in review. The Commons importer records metadata only and always creates candidates in `pending_review`; see [media provider intake](docs/media-providers.md).
+Public accessibility does not establish redistribution rights. Each title needs license, attribution and playback review. The locally published Big Buck Bunny is from the [official Blender channel](https://video.blender.org/videos/watch/6402b77c-b61f-4a06-96ca-c8420a2becf4), licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); the [project license](https://peach.blender.org/about/) and full credits were reviewed. See [verification report](docs/media-verification-report.md) and [local media operations](docs/local-media.md). The Commons candidate remains unpublished. TMDB metadata is never a video source.
 
 ## Setup
 
@@ -47,6 +47,9 @@ With Python 3.12+, `uv`, Node.js 20+, and npm installed, prepare the SQLite sche
 
 ```powershell
 $env:UV_CACHE_DIR = Join-Path $PWD ".uv-cache"
+$env:DATABASE_URL = "sqlite:///./media/cinevora.sqlite"
+$env:MEDIA_STORAGE_DIR = Join-Path $PWD "media/verified"
+New-Item -ItemType Directory -Force media | Out-Null
 uv sync --project backend --extra dev
 uv run --project backend alembic -c backend/alembic.ini upgrade head
 uv run --project backend uvicorn app.main:app --app-dir backend --reload
@@ -57,7 +60,7 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
-The API uses local SQLite when `DATABASE_URL` is unset. Schema creation is managed by Alembic; run the migration command after setting `DATABASE_URL` and before starting the API. Copy `.env.example` to `.env` to configure a PostgreSQL URL and other settings. The catalog endpoint is `http://localhost:8000/api/v1/movies`; the frontend is `http://localhost:3000`.
+The commands use the local reviewed catalog if it has been ingested. A fresh checkout has no media or database; follow [local media operations](docs/local-media.md) to provision it. Schema creation is managed by Alembic. Copy `.env.example` to `.env` to configure PostgreSQL and other settings. The catalog endpoint is `http://localhost:8000/api/v1/movies`; the frontend is `http://localhost:3000`.
 
 On Windows, FFmpeg and FFprobe can be installed from the Gyan build distributed through Winget: `winget install --id Gyan.FFmpeg --exact`. After opening a new PowerShell session, use `uv run --project backend python backend/scripts/verify_commons_source.py "File:Big Buck Bunny alt.webm" --allow-temporary-copy` for a source-only transport and FFprobe report. Use that flag only when the source license permits a temporary copy. The verifier removes its temporary copy and does not publish the candidate.
 

@@ -5,7 +5,8 @@ import { ArrowLeft, Clapperboard } from "lucide-react";
 import { useParams } from "next/navigation";
 import { VideoPlayer } from "@/components/VideoPlayer";
 
-type Movie = { id: string; title: string; description: string; release_year?: number; genres: string[]; playback_url: string };
+type Movie = { id: string; title: string; description: string; release_year?: number; genres: string[]; playback_url: string;
+  source_url: string; license_type: string; license_url: string; rights_holder: string; attribution: string };
 const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export default function WatchPage() {
@@ -27,7 +28,8 @@ export default function WatchPage() {
     <section className="watch-content">
       {state === "loading" && <p className="watch-message">Checking the verified source…</p>}
       {state === "unavailable" && <div className="watch-message"><h1>This film isn’t available.</h1><p>It may have been removed from the verified collection.</p></div>}
-      {state === "ready" && movie && <><VideoPlayer movieId={movie.id} title={movie.title} src={movie.playback_url} /><p className="movie-meta">{movie.release_year ?? "Independent"} · {movie.genres.join(" / ")}</p><h1>{movie.title}</h1><p className="watch-description">{movie.description}</p></>}
+      {state === "ready" && movie && <><VideoPlayer movieId={movie.id} title={movie.title} src={movie.playback_url.startsWith("/") ? `${api}${movie.playback_url}` : movie.playback_url} /><p className="movie-meta">{movie.release_year ?? "Independent"} · {movie.genres.join(" / ")}</p><h1>{movie.title}</h1><p className="watch-description">{movie.description}</p>
+        <p className="watch-description">{movie.attribution} · <a href={movie.license_url}>{movie.license_type}</a> · <a href={movie.source_url}>Source and credits</a></p></>}
     </section>
   </main>;
 }

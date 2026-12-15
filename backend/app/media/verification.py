@@ -54,6 +54,8 @@ class SourceVerificationResult:
     manifest_verified: bool = False
     manifest_count: int = 0
     segment_count: int = 0
+    source_media_url: str | None = None
+    asset_sha256: str | None = None
 
 
 def _host_is_allowed(host: str, allowed_hosts: set[str]) -> bool:
@@ -161,6 +163,40 @@ def _request_first_byte(parsed: SplitResult, pinned_ip: str, timeout: float) -> 
         connection.close()
 
 
+def _download_probe(parsed: SplitResult, pinned_ip: str, total_bytes: int, path: Path, timeout: float) -> None:
+    """Download bounded, exact ranges so interrupted CDN transfers can be retried."""
+    request_path = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
+    chunk_size = 4 * 1024 * 1024
+    with path.open("wb") as output:
+        for start in range(0, total_bytes, chunk_size):
+            end = min(start + chunk_size, total_bytes) - 1
+            for attempt in range(3):
+                connection = _PinnedHTTPSConnection(parsed.hostname or "", pinned_ip, timeout)
+                try:
+                    connection.request("GET", request_path, headers={
+                        "Range": f"bytes={start}-{end}", "User-Agent": "Cinevora media verifier",
+                    })
+                    response = connection.getresponse()
+                    if response.status != 206 or response.headers.get("Content-Range", "").strip() != (
+                        f"bytes {start}-{end}/{total_bytes}"
+                    ):
+                        raise MediaVerificationError("Media source did not honor the bounded probe range")
+                    if not response.headers.get_content_type().lower().startswith("video/"):
+                        raise MediaVerificationError("Media source returned a non-video response during probe download")
+                    chunk = response.read(end - start + 2)
+                    if len(chunk) != end - start + 1:
+                        raise http.client.IncompleteRead(chunk, end - start + 1)
+                    output.write(chunk)
+                    break
+                except (OSError, http.client.HTTPException, ssl.SSLError) as error:
+                    if attempt == 2:
+                        raise MediaVerificationError(
+                            f"Temporary media probe download failed: {type(error).__name__}"
+                        ) from error
+                finally:
+                    connection.close()
+
+
 def _run_ffprobe(
     parsed: SplitResult,
     pinned_ip: str,
@@ -171,66 +207,22 @@ def _run_ffprobe(
 ) -> ProbeMetadata:
     if total_bytes <= 0 or total_bytes > max_probe_bytes:
         raise MediaVerificationError("Media source exceeds the configured temporary probe size limit")
-    path = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
-    connection = _PinnedHTTPSConnection(parsed.hostname or "", pinned_ip, timeout)
+    with tempfile.TemporaryDirectory(prefix="cinevora-ffprobe-") as temporary_directory:
+        media_path = Path(temporary_directory) / "source.media"
+        _download_probe(parsed, pinned_ip, total_bytes, media_path, timeout)
+        return probe_local_media(media_path, executable, timeout)
+
+
+def probe_local_media(media_path: Path, executable: str = "ffprobe", timeout: float = 20) -> ProbeMetadata:
+    args = [executable, "-v", "error", "-protocol_whitelist", "file", "-format_whitelist",
+            "mov,mp4,matroska,webm", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height",
+            "-of", "json", "-i", str(media_path)]
     try:
-        connection.request(
-            "GET",
-            path,
-            headers={
-                "Range": f"bytes=0-{total_bytes - 1}",
-                "User-Agent": "Cinevora/0.1 media verifier",
-            },
-        )
-        response = connection.getresponse()
-        expected_range = f"bytes 0-{total_bytes - 1}/{total_bytes}"
-        if response.status != 206 or response.headers.get("Content-Range", "").strip() != expected_range:
-            raise MediaVerificationError("Media source did not honor the bounded probe range")
-        if response.headers.get_content_type().lower()[:6] != "video/":
-            raise MediaVerificationError("Media source returned a non-video response during probe download")
-
-        with tempfile.TemporaryDirectory(prefix="cinevora-ffprobe-") as temporary_directory:
-            media_path = Path(temporary_directory) / "source.media"
-            received = 0
-            with media_path.open("wb") as media_file:
-                while received < total_bytes:
-                    chunk = response.read(min(1024 * 1024, total_bytes - received))
-                    if not chunk:
-                        break
-                    received += len(chunk)
-                    if received > max_probe_bytes:
-                        raise MediaVerificationError("Temporary media probe exceeded the configured size limit")
-                    media_file.write(chunk)
-            if received != total_bytes:
-                raise MediaVerificationError("Media source ended before the bounded probe download completed")
-
-            args = [
-                executable,
-                "-v",
-                "error",
-                "-rw_timeout",
-                str(int(timeout * 1_000_000)),
-                "-protocol_whitelist",
-                "file",
-                "-format_whitelist",
-                "mov,mp4,matroska,webm",
-                "-show_entries",
-                "format=duration:stream=codec_type,codec_name,width,height",
-                "-of",
-                "json",
-                "-i",
-                str(media_path),
-            ]
-            try:
-                result = subprocess.run(args, capture_output=True, text=True, check=False, timeout=timeout)
-            except FileNotFoundError as error:
-                raise MediaVerificationError("FFprobe executable was not found") from error
-            except subprocess.TimeoutExpired as error:
-                raise MediaVerificationError("FFprobe exceeded the configured time limit") from error
-    except (OSError, http.client.HTTPException, ssl.SSLError) as error:
-        raise MediaVerificationError(f"Temporary media probe download failed: {type(error).__name__}") from error
-    finally:
-        connection.close()
+        result = subprocess.run(args, capture_output=True, text=True, check=False, timeout=timeout)
+    except FileNotFoundError as error:
+        raise MediaVerificationError("FFprobe executable was not found") from error
+    except subprocess.TimeoutExpired as error:
+        raise MediaVerificationError("FFprobe exceeded the configured time limit") from error
     if result.returncode != 0:
         raise MediaVerificationError("FFprobe could not inspect the media source")
     try:

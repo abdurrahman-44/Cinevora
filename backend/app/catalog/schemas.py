@@ -10,3 +10,9 @@ class MoviePublic(BaseModel):
     genres: list[str]
     poster_url: str | None
     playback_url: str
+    source_provider: str
+    source_url: str
+    license_type: str
+    license_url: str
+    rights_holder: str
+    attribution: str

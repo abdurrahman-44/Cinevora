@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
 from html.parser import HTMLParser
 from urllib.error import URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
+
+from app.catalog.providers.base import MovieCandidate
 
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 MAX_RESPONSE_BYTES = 2_000_000
@@ -14,20 +15,6 @@ MAX_RESPONSE_BYTES = 2_000_000
 
 class CommonsProviderError(ValueError):
     """Raised when Commons does not provide complete, usable source metadata."""
-
-
-@dataclass(frozen=True)
-class MovieCandidate:
-    title: str
-    description: str
-    release_year: int | None
-    source_provider: str
-    source_url: str
-    playback_url: str
-    license_type: str
-    license_url: str
-    rights_holder: str
-    attribution: str
 
 
 class _TextExtractor(HTMLParser):

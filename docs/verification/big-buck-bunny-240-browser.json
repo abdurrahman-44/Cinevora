@@ -1,0 +1,15 @@
+{
+  "playback_url": "http://127.0.0.1:8000/api/v1/media/1205ef87258e5f324d2c089a8b1d9287111bf9441810e750fbb2eedcca53d25a",
+  "checked_at": "2026-12-15T17:37:20.752Z",
+  "playback_started": true,
+  "time_advanced": true,
+  "played_seconds": 2,
+  "seek_attempted": true,
+  "seek_succeeded": true,
+  "paused_resumed": true,
+  "decoded_frames": 174,
+  "duration_seconds": 634.667,
+  "width": 427,
+  "height": 240,
+  "browser": "chromium"
+}

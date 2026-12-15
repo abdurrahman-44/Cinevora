@@ -2,6 +2,16 @@
 
 Updated: 2026-12-15
 
+## Published local source: Big Buck Bunny
+
+- [Official Blender video](https://video.blender.org/videos/watch/6402b77c-b61f-4a06-96ca-c8420a2becf4), 240p MP4; [project license](https://peach.blender.org/about/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Attribution: © copyright 2008, Blender Foundation / www.bigbuckbunny.org.
+- The official release's complete credit scroll and license notice were inspected in the downloaded copy. The locally stored asset has SHA-256 `1205ef87258e5f324d2c089a8b1d9287111bf9441810e750fbb2eedcca53d25a`; the file is excluded from Git.
+- Pinned HTTPS range retrieval and FFprobe passed: 52,991,998 bytes, H.264/AAC, 426×240, 634.667 seconds. The database records the original URL and checksum.
+- [Browser evidence](verification/big-buck-bunny-240-browser.json) records Edge/Chromium decoding, playback, a middle seek, pause/resume, and a seek near the end through the Cinevora review player. The public catalog and watch page also passed with review access disabled, including a byte-range response and a 70% seek.
+- Published in the local SQLite database only. A fresh deployment needs its own media and database provisioning and current review. Remote 480p playback stalled on seek, and remote 240p playback stalled near the end in one run; the local copy avoids those delivery failures.
+
+## Separate Wikimedia Commons candidate
+
 ## Candidate
 
 - Title/file: Big Buck Bunny alt.webm
@@ -40,7 +50,7 @@ The test fixture is generated synthetic footage and is not a movie source or cat
 | Playback, pause, and resume | Passed | Playback time advanced; pause set `paused=true`; play resumed and advanced time again. The E2E test also saved a browser-local checkpoint, reloaded, displayed Resume, and restored the saved time. |
 | Seeking and controls | Passed | Accessible seek slider reached 19.75 seconds and returned to 0; forward/rewind changed position by 10 seconds; playback speed changed to 1.5×. |
 | Playwright suite | Passed | `npm run test:e2e`: **2 passed** on 2026-12-15. |
-| App playback of licensed film / DB progress sync | Not run | No licensed film is approved or published. Progress currently stays in browser local storage and does not sync across devices. |
+| App playback of the Commons candidate / DB progress sync | Not run | This candidate remains unapproved. Progress currently stays in browser local storage and does not sync across devices. |
 
 ## Synthetic HLS playback
 

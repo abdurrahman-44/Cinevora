@@ -80,7 +80,7 @@ Updated: 2026-12-15
 - [x] Frontend TypeScript check and production build pass.
 - [x] Phase 8 adds adaptive HLS playback and manifest controls.
 - [ ] Playback progress is browser-local; authenticated database persistence and cross-device synchronization remain unimplemented.
-- [ ] No authorized film source has passed Cinevora app playback; the Commons candidate remains unpublished because its distant seek failed.
+- [x] Phase 10 verifies an authorized Blender film through Cinevora. The separate Commons candidate remains unpublished because its distant seek failed.
 
 ## Phase 8 — Adaptive HLS player
 
@@ -100,17 +100,24 @@ Updated: 2026-12-15
 - [x] Backend suite: **33 passed**, including actual FFprobe on synthetic fMP4 samples and SQLite migration schema checks. Ruff passed.
 - [ ] No external HLS source has been verified. The verifier supports a restricted subset of HLS; other formats require additional implementation.
 
+## Phase 10 — Authorized local delivery and first verified film
+
+- [x] Add a curated Blender provider and import only the reviewed official channel source. Add a checksum addressed MP4 store, range delivery, local review access limited to loopback in development, and Alembic revision `20261215_04`.
+- [x] Ingest the official Big Buck Bunny 240p release locally; FFprobe reported H.264/AAC, 426×240, 634.667 seconds. The local file is excluded from Git.
+- [x] Review the Blender project license and official video credits. The complete credits scroll and CC BY 3.0 notice were inspected in the stored source. Record rights, source and browser evidence before publication.
+- [x] Playwright on Edge passed local review playback, decoded frames, middle and end seeks, pause/resume; the public catalog and watch page passed with review access disabled. The public test passed **1**, with the review test skipped.
+- [x] Backend suite: **42 passed**, Ruff and frontend typecheck passed. SQLite migration to `20261215_04` passed.
+- [ ] The remote 480p source stalled on seek; it is not published. Direct 240p delivery also stalled near the end in one run, so the verified local copy is used.
+- [ ] Docker volume configuration is prepared but Docker and PostgreSQL have not been run.
+
 ## Verified media
 
-- Published playable titles: **0**.
-- Imported titles: **0**.
-- No source has yet passed rights review and actual playback verification.
-- The Blender Studio official films page was reviewed as a candidate source directory; no individual media source was imported or verified.
-- Wikimedia Commons lists Big Buck Bunny alt.webm under CC BY 3.0 with Blender Foundation attribution; source technical checks pass, but the unimported candidate remains unpublished because browser seek and app-level playback have not passed.
+- Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.
+- The separate Wikimedia Commons `Big Buck Bunny alt.webm` candidate remains unimported and unpublished after its seek failed. No other titles are published.
 
 ## Blockers and remaining work
 
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; the local sessions were stopped to isolate the current test run. The API used SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is now installed. The candidate's distant browser seek did not resume, and it has no persisted rights approval, source check record, or app-level playback evidence. No movie is published.
+- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Authentication, profiles, search and discovery, watchlists, recommendations, administration, creator workflows, watch parties, PWA, and deployment validation remain to be implemented.

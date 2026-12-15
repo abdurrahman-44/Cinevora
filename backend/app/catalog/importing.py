@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.catalog.models import Movie, VerificationStatus
-from app.catalog.providers.wikimedia_commons import MovieCandidate
+from app.catalog.providers.base import MovieCandidate
 
 
 def import_candidate(session: Session, candidate: MovieCandidate) -> tuple[Movie, bool]:

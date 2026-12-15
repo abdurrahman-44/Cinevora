@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:3000"
     media_allowed_hosts: str = "upload.wikimedia.org"
     ffprobe_path: str = "ffprobe"
+    media_storage_dir: str = "media/verified"
+    media_review_enabled: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

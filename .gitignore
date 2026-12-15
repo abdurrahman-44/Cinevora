@@ -42,6 +42,7 @@ venv/
 !frontend/*.ts
 !frontend/src/**/*.ts
 !frontend/tests/e2e/*.ts
+!frontend/tests/external/*.ts
 frontend/next-env.d.ts
 *.log
 coverage/

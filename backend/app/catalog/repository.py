@@ -12,8 +12,6 @@ from app.catalog.models import (
 
 def _publication_evidence_complete():
     return (
-        Movie.verification_status == VerificationStatus.VERIFIED,
-        Movie.verified_at.is_not(None),
         Movie.rights_approved_at.is_not(None),
         Movie.technical_verified_at.is_not(None),
         Movie.browser_playback_verified_at.is_not(None),
@@ -40,6 +38,11 @@ def _publication_evidence_complete():
                 and_(SourceVerification.source_kind == "direct", SourceVerification.range_supported.is_(True)),
                 and_(SourceVerification.source_kind == "hls", SourceVerification.manifest_verified.is_(True),
                      SourceVerification.manifest_count > 0, SourceVerification.segment_count > 0),
+                and_(SourceVerification.source_kind == "local", SourceVerification.range_supported.is_(True),
+                     SourceVerification.asset_sha256.is_not(None),
+                     SourceVerification.asset_sha256 == Movie.asset_sha256,
+                     SourceVerification.source_media_url.is_not(None),
+                     SourceVerification.source_media_url == Movie.source_media_url),
             ),
             SourceVerification.checked_at == Movie.technical_verified_at,
             SourceVerification.source_provider == Movie.source_provider,
@@ -55,10 +58,15 @@ def _publication_evidence_complete():
     )
 
 
+def has_publication_evidence(session: Session, movie_id: str) -> bool:
+    return session.scalar(select(Movie.id).where(Movie.id == movie_id, *_publication_evidence_complete())) is not None
+
+
 def list_verified_movies(session: Session) -> list[Movie]:
     statement = (
         select(Movie)
-        .where(*_publication_evidence_complete())
+        .where(Movie.verification_status == VerificationStatus.VERIFIED, Movie.verified_at.is_not(None),
+               *_publication_evidence_complete())
         .order_by(Movie.title.asc())
     )
     return list(session.scalars(statement))
@@ -67,6 +75,8 @@ def list_verified_movies(session: Session) -> list[Movie]:
 def get_verified_movie(session: Session, movie_id: str) -> Movie | None:
     statement = select(Movie).where(
         Movie.id == movie_id,
+        Movie.verification_status == VerificationStatus.VERIFIED,
+        Movie.verified_at.is_not(None),
         *_publication_evidence_complete(),
     )
     return session.scalar(statement)

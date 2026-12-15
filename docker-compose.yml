@@ -20,6 +20,9 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://cinevora:cinevora@db:5432/cinevora
       ALLOWED_ORIGINS: http://localhost:3000
+      MEDIA_STORAGE_DIR: /var/lib/cinevora/media
+      MEDIA_ALLOWED_HOSTS: upload.wikimedia.org,video.blender.org
+    volumes: ["media_data:/var/lib/cinevora/media"]
     ports: ["8000:8000"]
     depends_on:
       db:
@@ -35,3 +38,4 @@ services:
     depends_on: [api]
 volumes:
   postgres_data:
+  media_data:

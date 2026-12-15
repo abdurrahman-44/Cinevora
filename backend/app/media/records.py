@@ -84,7 +84,9 @@ def record_source_verification(
         and transport.error is None
         and (transport.range_supported if result.source_kind == "direct" else
              result.source_kind == "hls" and result.manifest_verified and result.manifest_count > 0
-             and result.segment_count > 0)
+             and result.segment_count > 0 or result.source_kind == "local" and transport.range_supported
+             and result.asset_sha256 is not None and result.asset_sha256 == movie.asset_sha256
+             and result.source_media_url is not None and result.source_media_url == movie.source_media_url)
         and probe is not None
         and probe.audio_codec is not None
     )
@@ -102,6 +104,8 @@ def record_source_verification(
         manifest_verified=result.manifest_verified,
         manifest_count=result.manifest_count,
         segment_count=result.segment_count,
+        source_media_url=result.source_media_url,
+        asset_sha256=result.asset_sha256,
         byte_count=transport.byte_count,
         total_bytes=transport.total_bytes,
         ffprobe_passed=probe is not None,
