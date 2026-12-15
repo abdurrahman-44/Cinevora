@@ -1,6 +1,6 @@
 # Cinevora project status
 
-Updated: 2026-12-14
+Updated: 2026-12-15
 
 ## Phase 1 — Environment and repository
 
@@ -56,7 +56,19 @@ Updated: 2026-12-14
 - [x] Install Gyan FFmpeg 9.1 through Winget; `ffprobe -version` returned `9.1-full_build`.
 - [x] Live verifier result: transport passed (206, video/webm, range supported, 93,192,761 bytes); FFprobe passed (VP9/Opus, 1280×720, 596.501 seconds).
 - [x] Verifier unit tests: **9 passed**; full backend suite: **16 passed**; Ruff: **All checks passed**.
-- [ ] Verification is CLI-only: results are not persisted in the database or connected to a rights approval/publication workflow. The failed distant seek and missing Cinevora app playback test still block publishing this title.
+- [x] At the end of this phase, verification was CLI-only; Phase 6 added persistence services, but no candidate evidence or rights approval has been recorded in the database.
+- [ ] The failed distant seek and missing Cinevora app playback test still block publishing this title.
+
+## Phase 6 — Persisted verification evidence and publication gate
+
+- [x] Add Alembic revision `20261215_02` with durable rights review snapshots, source transport/FFprobe runs, and browser playback/seek runs.
+- [x] Add evidence recording services that require exact playback URL matches, retain failed checks, and clear the corresponding publication evidence on failure.
+- [x] Require separate rights, technical, browser playback, and final publication timestamps plus complete source/license/attribution metadata for a database row marked `verified`.
+- [x] Catalog list and detail queries require matching passing evidence records for each evidence pointer; failed latest checks cannot be served as playable titles.
+- [x] Migration demotes legacy `verified` rows to `pending_review` because the earlier schema did not retain evidence records.
+- [x] Backend tests: **24 passed**; Ruff: **All checks passed**; Alembic upgrade and schema check: **No new upgrade operations detected**.
+- [ ] Evidence-recording services are not yet exposed through an authenticated operator workflow; no rights approval or browser app playback record has been made for the Commons candidate.
+- [ ] PostgreSQL migration behavior remains unverified; local SQLite migration and tests pass.
 
 ## Verified media
 
@@ -71,4 +83,4 @@ Updated: 2026-12-14
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; the local sessions were stopped to isolate the current test run. The API used SQLite rather than PostgreSQL.
 - A browser visual check was attempted but the local browser connector session expired; no screenshot was captured.
-- FFmpeg/FFprobe is now installed. The candidate's distant browser seek did not resume, and technical results still need database persistence and app-level publication gating. No movie is published.
+- FFmpeg/FFprobe is now installed. The candidate's distant browser seek did not resume, and it has no persisted rights approval, source check record, or app-level playback evidence. No movie is published.

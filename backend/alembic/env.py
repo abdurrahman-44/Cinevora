@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from app.catalog.models import Movie  # noqa: F401 - registers model metadata
+from app.catalog.models import Movie, PlaybackVerification, RightsReview, SourceVerification  # noqa: F401
 from app.core.config import get_settings
 from app.db import Base
 
