@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Clapperboard } from "lucide-react";
 import { useParams } from "next/navigation";
+import { VideoPlayer } from "@/components/VideoPlayer";
 
 type Movie = { id: string; title: string; description: string; release_year?: number; genres: string[]; playback_url: string };
 const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -10,7 +11,7 @@ const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 export default function WatchPage() {
   const { id } = useParams<{ id: string }>();
   const [movie, setMovie] = useState<Movie | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "unavailable" | "playback-error">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -26,8 +27,7 @@ export default function WatchPage() {
     <section className="watch-content">
       {state === "loading" && <p className="watch-message">Checking the verified source…</p>}
       {state === "unavailable" && <div className="watch-message"><h1>This film isn’t available.</h1><p>It may have been removed from the verified collection.</p></div>}
-      {state === "playback-error" && <div className="watch-message"><h1>Playback couldn’t start.</h1><p>The verified source is currently unavailable. Please try again later.</p><button onClick={() => window.location.reload()}>Retry source</button></div>}
-      {state === "ready" && movie && <><video className="video-player" src={movie.playback_url} controls playsInline preload="metadata" onError={() => setState("playback-error")} aria-label={`Play ${movie.title}`} /><p className="movie-meta">{movie.release_year ?? "Independent"} · {movie.genres.join(" / ")}</p><h1>{movie.title}</h1><p className="watch-description">{movie.description}</p></>}
+      {state === "ready" && movie && <><VideoPlayer movieId={movie.id} title={movie.title} src={movie.playback_url} /><p className="movie-meta">{movie.release_year ?? "Independent"} · {movie.genres.join(" / ")}</p><h1>{movie.title}</h1><p className="watch-description">{movie.description}</p></>}
     </section>
   </main>;
 }

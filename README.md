@@ -6,7 +6,7 @@ Cinevora is a free-to-watch streaming platform foundation focused on rights-clea
 
 ## Current status
 
-The repository currently contains the Cinevora brand foundation, a responsive catalog page, a basic HTML5 watch route, a FastAPI catalog API, an Alembic-managed SQLAlchemy catalog schema, a review-only Wikimedia Commons metadata importer, local Docker Compose definitions, and API/provider/migration regression tests. The frontend displays only API records marked verified and shows an empty or unavailable state otherwise. No films are published as playable. Authentication, automated source verification, end-to-end playback in the Cinevora app, persistent playback progress, and the remaining platform workflows are not implemented yet.
+The repository currently contains the Cinevora brand foundation, a responsive verified-only catalog, a FastAPI catalog API, Alembic-managed catalog/evidence tables, a review-only Wikimedia Commons importer, a secure source verifier, and a native HTML5 player. The player has accessible seek, skip, speed, and resume controls; guest progress is stored in the current browser only. A development-only synthetic video fixture powers repeatable Playwright playback tests and is excluded from the catalog. No films are published as playable. Authentication, database-backed/cross-device progress, the operator review workflow, and the remaining platform features are not implemented yet.
 
 ## Intended architecture
 
@@ -70,9 +70,12 @@ $env:UV_CACHE_DIR = Join-Path $PWD ".uv-cache"
 uv run --project backend --extra dev pytest -q
 uv run --project backend --extra dev ruff check backend/app backend/tests backend/scripts backend/alembic
 npm --prefix frontend run typecheck
+npm --prefix frontend run test:e2e
 npm --prefix frontend run build
 npm --prefix frontend audit
 ```
+
+The frontend end-to-end tests use Microsoft Edge on Windows. On Linux, install the test browser with `npm --prefix frontend exec -- playwright install --with-deps chromium` before running them. The test fixture is synthetic and is only served by the Next.js development server.
 
 ## Security
 

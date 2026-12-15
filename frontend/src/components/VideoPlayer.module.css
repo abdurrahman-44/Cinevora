@@ -1,0 +1,146 @@
+.shell {
+  position: relative;
+  width: 100%;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.controls button,
+.speed select {
+  min-height: 36px;
+  border: 1px solid #ffffff2b;
+  border-radius: 7px;
+  padding: 0 11px;
+  background: #15141f;
+  color: #eeeaf5;
+  cursor: pointer;
+  font: 11px "Segoe UI", Arial, sans-serif;
+}
+
+.controls button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.controls button:focus-visible,
+.speed select:focus-visible,
+.seek input:focus-visible,
+.resume button:focus-visible,
+.error button:focus-visible {
+  outline: 2px solid #c8b5ff;
+  outline-offset: 2px;
+}
+
+.speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #b9b5c0;
+  font-size: 10px;
+}
+
+.speed select {
+  min-height: 34px;
+}
+
+.seek {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+  color: #aaa6b1;
+  font: 10px Consolas, monospace;
+}
+
+.seek input {
+  width: 100%;
+  accent-color: #a78bfa;
+  cursor: pointer;
+}
+
+.seek input:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 6px;
+  color: #9995a1;
+  font: 10px Consolas, monospace;
+  letter-spacing: .04em;
+}
+
+.resume,
+.error {
+  position: absolute;
+  left: 50%;
+  bottom: 86px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  padding: 12px 14px;
+  border: 1px solid #ffffff28;
+  border-radius: 10px;
+  background: #11121cef;
+  box-shadow: 0 12px 40px #000b;
+  color: #eeeaf5;
+  font-size: 12px;
+}
+
+.resume button,
+.error button {
+  border: 1px solid #a78bfa66;
+  border-radius: 99px;
+  padding: 8px 12px;
+  background: #201a31;
+  color: #f4efff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.error {
+  bottom: 50%;
+  flex-direction: column;
+  white-space: normal;
+  text-align: center;
+}
+
+.error p {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .controls {
+    gap: 6px;
+  }
+
+  .controls button {
+    min-height: 34px;
+    padding: 0 8px;
+  }
+
+  .status,
+  .seek {
+    font-size: 9px;
+  }
+
+  .resume {
+    gap: 6px;
+    padding: 9px;
+    white-space: normal;
+  }
+
+  .resume button {
+    padding: 7px 9px;
+  }
+}

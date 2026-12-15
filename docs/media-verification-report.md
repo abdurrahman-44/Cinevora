@@ -20,10 +20,24 @@ Updated: 2026-12-15
 | Browser metadata and frame decode | Passed for initial playback | In-app browser reported 596.501 seconds, 1280×720, `readyState=4`; a decoded film frame was visible. Playback time advanced from about 40.8 to 62.6 seconds. |
 | Pause and resume | Passed initially | Pause set `paused=true`; playback resumed with `paused=false`. |
 | Seek to about 4:58 | **Incomplete / failed to resume** | The playhead moved to 298.25 seconds and the browser reported the full 0–596.501 second seekable range. After 8 seconds it remained at 298.25 with `readyState=1`, buffered data still only 0–102.709 seconds, and a visible loading spinner. No media error was reported. |
-| Cinevora app playback and progress persistence | Not run | The candidate is not in the app database and the Cinevora playback/progress path is not implemented. |
+| Cinevora app playback and progress persistence | Not run for this candidate | The candidate is not in the app database. The local synthetic player test below does not establish playback for this source. |
 | Evidence persistence in Cinevora | Not run for this candidate | Internal services and tables now record rights, technical, and browser checks, but the candidate has not been imported or recorded. There is no authenticated operator workflow yet. |
 | Rights approval recorded in app | Not run | Rights evidence is documented above, but no reviewer approval is stored. |
 
 ## Decision
 
 Keep this source unpublished. The source passed the one-byte range and FFprobe checks, and initial browser playback advanced. However, a seek to a distant point did not resume in the browser session, no rights approval or verification record is stored in Cinevora, and playback through the Cinevora application has not been tested. Internal evidence-recording services are now available, but this candidate has not been imported or reviewed. The seek result may reflect the source or this browser session; it is not treated as a passed check.
+
+## Local player smoke test (separate from catalog media)
+
+The test fixture is generated synthetic footage and is not a movie source or catalog record. The development-only `/playback-test` page serves it through `/api/test-media`; that API route returns 404 when `NODE_ENV` is production.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Fixture file | Passed | FFprobe: H.264 video, AAC audio, 320×180, 20.000 seconds; file size 509,551 bytes. |
+| Development route and byte range | Passed | `/playback-test` returned HTTP 200. The range-enabled endpoint returned HTTP 206 and `video/mp4`; the E2E suite checks a one-byte range on the final fixture. The production server returned 404 for both test routes. |
+| Browser metadata and decoded frame | Passed | Playwright/Edge observed duration 20 seconds, 320×180, no media error, and non-black decoded canvas pixels. |
+| Playback, pause, and resume | Passed | Playback time advanced; pause set `paused=true`; play resumed and advanced time again. The E2E test also saved a browser-local checkpoint, reloaded, displayed Resume, and restored the saved time. |
+| Seeking and controls | Passed | Accessible seek slider reached 19.75 seconds and returned to 0; forward/rewind changed position by 10 seconds; playback speed changed to 1.5×. |
+| Playwright suite | Passed | `npm run test:e2e`: **2 passed** on 2026-12-15. |
+| App playback of licensed film / DB progress sync | Not run | No licensed film is approved or published. Progress currently stays in browser local storage and does not sync across devices. |

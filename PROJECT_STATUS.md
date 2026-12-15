@@ -70,6 +70,18 @@ Updated: 2026-12-15
 - [ ] Evidence-recording services are not yet exposed through an authenticated operator workflow; no rights approval or browser app playback record has been made for the Commons candidate.
 - [ ] PostgreSQL migration behavior remains unverified; local SQLite migration and tests pass.
 
+## Phase 7 — Streaming engine and early playback test
+
+- [x] Wire a shared HTML5 player to the verified-only movie detail route; validate duration and dimensions before reporting readiness.
+- [x] Add accessible play/pause, seek slider, 10-second skip controls, playback speed, and browser-supported picture-in-picture alongside native browser controls.
+- [x] Save guest progress in browser local storage on pause, completion, and at 10-second intervals; restore a resume point after reload.
+- [x] Generate a 20-second synthetic H.264/AAC fixture (320×180, 509,551 bytes) and serve it from a development-only route with byte-range support. It is not a catalog title; the route returns 404 in production.
+- [x] Add Playwright 1.66.0 end-to-end tests; **2 passed** for decoded frames, playback advancement, pause/resume, seeking, skip controls, speed, and resume after reload.
+- [x] Frontend TypeScript check and production build pass.
+- [ ] Adaptive HLS playback, manifest track selection, and stream quality controls remain unimplemented.
+- [ ] Playback progress is browser-local; authenticated database persistence and cross-device synchronization remain unimplemented.
+- [ ] No authorized film source has passed Cinevora app playback; the Commons candidate remains unpublished because its distant seek failed.
+
 ## Verified media
 
 - Published playable titles: **0**.
@@ -82,5 +94,5 @@ Updated: 2026-12-15
 
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; the local sessions were stopped to isolate the current test run. The API used SQLite rather than PostgreSQL.
-- A browser visual check was attempted but the local browser connector session expired; no screenshot was captured.
+- The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
 - FFmpeg/FFprobe is now installed. The candidate's distant browser seek did not resume, and it has no persisted rights approval, source check record, or app-level playback evidence. No movie is published.
