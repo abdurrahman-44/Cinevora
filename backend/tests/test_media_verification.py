@@ -93,6 +93,16 @@ def test_verifier_stops_before_ffprobe_when_transport_redirects() -> None:
     assert called is False
 
 
+def test_direct_verifier_rejects_hls_even_when_range_is_supported() -> None:
+    result = verify_direct_media(
+        "https://upload.wikimedia.org/film.m3u8", allowed_hosts={"upload.wikimedia.org"},
+        resolver=PUBLIC_DNS, allow_temporary_download=True,
+        transport_check=lambda *_args: TransportResult(206, "application/vnd.apple.mpegurl", True, 1, 100),
+        probe_runner=lambda *_args: pytest.fail("Direct probing must not open a playlist"),
+    )
+    assert not result.passed and "HLS verification" in (result.error or "")
+
+
 def test_verifier_does_not_copy_without_explicit_permission() -> None:
     called = False
 

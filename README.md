@@ -6,7 +6,7 @@ Cinevora is a free-to-watch streaming platform foundation focused on rights-clea
 
 ## Current status
 
-The repository currently contains the Cinevora brand foundation, a responsive verified-only catalog, a FastAPI catalog API, Alembic-managed catalog/evidence tables, a review-only Wikimedia Commons importer, a secure source verifier, and an HTML5/HLS.js player. The player has seek, skip, speed, resume, and HLS quality and track controls; guest progress is stored in the current browser only. Development-only synthetic fixtures power repeatable Playwright playback tests and are excluded from the catalog. No films are published as playable. External HLS verification, authentication, database-backed/cross-device progress, the operator review workflow, and the remaining platform features are not implemented yet.
+The repository currently contains the Cinevora brand foundation, a responsive verified-only catalog, a FastAPI catalog API, Alembic-managed catalog/evidence tables, a review-only Wikimedia Commons importer, direct and restricted HLS source verifiers, and an HTML5/HLS.js player. The player has seek, skip, speed, resume, and HLS quality and track controls; guest progress is stored in the current browser only. Development-only synthetic fixtures power repeatable Playwright playback tests and are excluded from the catalog. No films are published as playable. Authentication, database-backed/cross-device progress, the operator review workflow, and the remaining platform features are not implemented yet.
 
 ## Intended architecture
 

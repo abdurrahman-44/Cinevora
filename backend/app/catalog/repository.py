@@ -1,4 +1,4 @@
-from sqlalchemy import exists, select
+from sqlalchemy import and_, exists, or_, select
 from sqlalchemy.orm import Session
 
 from app.catalog.models import (
@@ -36,6 +36,11 @@ def _publication_evidence_complete():
             SourceVerification.id == Movie.source_verification_id,
             SourceVerification.movie_id == Movie.id,
             SourceVerification.passed.is_(True),
+            or_(
+                and_(SourceVerification.source_kind == "direct", SourceVerification.range_supported.is_(True)),
+                and_(SourceVerification.source_kind == "hls", SourceVerification.manifest_verified.is_(True),
+                     SourceVerification.manifest_count > 0, SourceVerification.segment_count > 0),
+            ),
             SourceVerification.checked_at == Movie.technical_verified_at,
             SourceVerification.source_provider == Movie.source_provider,
             SourceVerification.playback_url == Movie.playback_url,

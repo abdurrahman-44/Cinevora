@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add bounded HLS VOD verification with pinned HTTPS, per-resource checks, local FFprobe samples, persisted evidence, and migration `20261215_03`. Backend suite: 33 passed, including real FFprobe on synthetic samples.
+
 - Add lazy HLS.js playback with native fallback, quality/audio/subtitle selection, bounded recovery, and a development-only synthetic HLS fixture. Browser playback suite: 3 passed; production build and test-route isolation checks passed.
 
 - Initialize repository safety rules, environment template, brand positioning, architecture outline, and project status tracking.

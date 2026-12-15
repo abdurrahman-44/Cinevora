@@ -89,8 +89,16 @@ Updated: 2026-12-15
 - [x] Generate a 647 KB synthetic HLS fixture with two video renditions, two audio tracks, and WebVTT subtitles; serve it only in development.
 - [x] Playwright: **3 passed**, including real HLS playback, quality switching, audio segment loading, subtitle cue decoding, and existing MP4 checks.
 - [x] Frontend typecheck and production build passed; production returned 404 for the HLS fixture page and endpoint.
-- [ ] Backend verification of external HLS manifests and segments remains unimplemented; no external HLS source is published.
+- [x] Phase 9 adds bounded verification for a subset of HLS VOD streams. No external HLS source has been verified or published.
 - [ ] Native HLS track selection depends on browser controls and has not been tested on Safari.
+
+## Phase 9 — HLS source verification
+
+- [x] Verify finite, unencrypted HLS playlists over allowlisted pinned HTTPS; validate every referenced playlist, initialization resource, and segment before accepting evidence.
+- [x] Probe bounded local samples of each video/audio rendition with FFprobe and check WebVTT headers and rendition durations. Reject unsupported tags, redirects, byte ranges, and live streams.
+- [x] Add Alembic revision `20261215_03` and persist manifest/segment counts; the publication gate requires passing HLS evidence or a direct source with range support.
+- [x] Backend suite: **33 passed**, including actual FFprobe on synthetic fMP4 samples and SQLite migration schema checks. Ruff passed.
+- [ ] No external HLS source has been verified. The verifier supports a restricted subset of HLS; other formats require additional implementation.
 
 ## Verified media
 

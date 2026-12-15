@@ -44,4 +44,8 @@ The test fixture is generated synthetic footage and is not a movie source or cat
 
 ## Synthetic HLS playback
 
-The development-only HLS fixture uses locally generated video, sine-wave audio, and a WebVTT cue. Playwright confirmed playback, a change between 90p and 180p, loading the second audio rendition, and a decoded subtitle cue. The complete browser suite passed **3 tests**. The production build returned 404 for the HLS test page and endpoint. External HLS source verification has not been run.
+The development-only HLS fixture uses locally generated video, sine-wave audio, and a WebVTT cue. Playwright confirmed playback, a change between 90p and 180p, loading the second audio rendition, and a decoded subtitle cue. The complete browser suite passed **3 tests**. The production build returned 404 for the HLS test page and endpoint.
+
+The backend verifier checks every referenced resource of supported finite, unencrypted HLS playlists using allowlisted pinned HTTPS. It probes local samples of video and audio renditions and checks WebVTT headers. It rejects live streams, encryption, byte ranges, unknown tags, and redirects. It limits playlists, segments, sample sizes, and elapsed time. The backend suite passed **33 tests**, including FFprobe on local synthetic samples and migration checks. No external HLS source has been verified.
+
+To inspect a licensed source, configure `MEDIA_ALLOWED_HOSTS` and `FFPROBE_PATH`, then run `uv run --project backend python backend/scripts/verify_hls_source.py <https-url> --allow-temporary-copy` from the repository root. The command does not import or publish media. Only permit temporary samples when the license allows them.

@@ -70,6 +70,27 @@ def test_source_verification_is_persisted_without_publishing(session: Session) -
     assert movie.verification_status == VerificationStatus.PENDING_VERIFICATION
 
 
+def test_hls_evidence_requires_manifest_and_segment_checks(session: Session) -> None:
+    movie = make_movie(session)
+    movie.playback_url = "https://media.example.invalid/film.m3u8"
+    result = SourceVerificationResult(
+        passed=True, source_host="media.example.invalid",
+        transport=TransportResult(200, "application/vnd.apple.mpegurl", False, 120, None),
+        probe=ProbeMetadata(120, "h264", "aac", 1280, 720), error=None,
+        source_kind="hls", manifest_verified=True, manifest_count=2, segment_count=30,
+    )
+    row = record_source_verification(session, movie, result, verified_url=movie.playback_url)
+    assert row.passed and row.manifest_verified and row.segment_count == 30
+    assert movie.source_verification_id == row.id
+
+    incomplete = SourceVerificationResult(
+        passed=True, source_host="media.example.invalid", transport=result.transport,
+        probe=result.probe, error=None, source_kind="hls", manifest_verified=False,
+    )
+    rejected = record_source_verification(session, movie, incomplete, verified_url=movie.playback_url)
+    assert not rejected.passed and movie.source_verification_id is None
+
+
 def test_failed_source_check_is_recorded_and_clears_technical_gate(session: Session) -> None:
     movie = make_movie(session)
     result = SourceVerificationResult(

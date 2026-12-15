@@ -50,6 +50,10 @@ class SourceVerificationResult:
     transport: TransportResult
     probe: ProbeMetadata | None
     error: str | None
+    source_kind: str = "direct"
+    manifest_verified: bool = False
+    manifest_count: int = 0
+    segment_count: int = 0
 
 
 def _host_is_allowed(host: str, allowed_hosts: set[str]) -> bool:
@@ -69,7 +73,10 @@ def validate_media_url(
     allowed_hosts: set[str],
     resolver=socket.getaddrinfo,
 ) -> tuple[SplitResult, list[str]]:
-    parsed = urlsplit(url)
+    try:
+        parsed = urlsplit(url)
+    except ValueError as error:
+        raise MediaVerificationError("Media URL is malformed") from error
     if parsed.scheme != "https" or not parsed.hostname:
         raise MediaVerificationError("Media URLs must use HTTPS and include a hostname")
     if parsed.username is not None or parsed.password is not None or parsed.fragment:
@@ -205,6 +212,8 @@ def _run_ffprobe(
                 str(int(timeout * 1_000_000)),
                 "-protocol_whitelist",
                 "file",
+                "-format_whitelist",
+                "mov,mp4,matroska,webm",
                 "-show_entries",
                 "format=duration:stream=codec_type,codec_name,width,height",
                 "-of",
@@ -264,6 +273,10 @@ def verify_direct_media(
     parsed, addresses = validate_media_url(url, allowed_hosts, resolver)
     transport = transport_check(parsed, addresses[0], timeout)
     host = parsed.hostname or ""
+    if parsed.path.lower().endswith(".m3u8") or transport.content_type in {
+        "application/vnd.apple.mpegurl", "application/x-mpegurl", "audio/mpegurl", "audio/x-mpegurl",
+    }:
+        return SourceVerificationResult(False, host, transport, None, "HLS sources require HLS verification")
     if transport.error is not None:
         return SourceVerificationResult(False, host, transport, None, transport.error)
     if not transport.range_supported:

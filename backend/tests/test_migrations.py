@@ -16,12 +16,16 @@ def test_migrations_create_catalog_and_evidence_schema(tmp_path: Path) -> None:
     database_path = tmp_path / "migration.db"
     config = migration_config(database_path)
     command.upgrade(config, "head")
+    command.check(config)
 
     engine = create_engine(f"sqlite:///{database_path.as_posix()}")
     inspector = inspect(engine)
     assert "movies" in inspector.get_table_names()
     assert {"rights_reviews", "source_verifications", "playback_verifications"}.issubset(
         inspector.get_table_names()
+    )
+    assert {"source_kind", "manifest_verified", "manifest_count", "segment_count"}.issubset(
+        {column["name"] for column in inspector.get_columns("source_verifications")}
     )
     assert {"source_url", "license_url", "rights_holder", "attribution", "verification_status"}.issubset(
         {column["name"] for column in inspector.get_columns("movies")}

@@ -82,7 +82,9 @@ def record_source_verification(
     passed = bool(
         result.passed
         and transport.error is None
-        and transport.range_supported
+        and (transport.range_supported if result.source_kind == "direct" else
+             result.source_kind == "hls" and result.manifest_verified and result.manifest_count > 0
+             and result.segment_count > 0)
         and probe is not None
         and probe.audio_codec is not None
     )
@@ -96,6 +98,10 @@ def record_source_verification(
         transport_status=transport.status_code,
         content_type=transport.content_type,
         range_supported=transport.range_supported,
+        source_kind=result.source_kind,
+        manifest_verified=result.manifest_verified,
+        manifest_count=result.manifest_count,
+        segment_count=result.segment_count,
         byte_count=transport.byte_count,
         total_bytes=transport.total_bytes,
         ffprobe_passed=probe is not None,
