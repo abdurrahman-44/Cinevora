@@ -41,3 +41,7 @@ The test fixture is generated synthetic footage and is not a movie source or cat
 | Seeking and controls | Passed | Accessible seek slider reached 19.75 seconds and returned to 0; forward/rewind changed position by 10 seconds; playback speed changed to 1.5×. |
 | Playwright suite | Passed | `npm run test:e2e`: **2 passed** on 2026-12-15. |
 | App playback of licensed film / DB progress sync | Not run | No licensed film is approved or published. Progress currently stays in browser local storage and does not sync across devices. |
+
+## Synthetic HLS playback
+
+The development-only HLS fixture uses locally generated video, sine-wave audio, and a WebVTT cue. Playwright confirmed playback, a change between 90p and 180p, loading the second audio rendition, and a decoded subtitle cue. The complete browser suite passed **3 tests**. The production build returned 404 for the HLS test page and endpoint. External HLS source verification has not been run.

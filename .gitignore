@@ -35,7 +35,10 @@ venv/
 *.mov
 *.webm
 *.m3u8
+*.m4s
 *.ts
+!frontend/tests/fixtures/hls/*.m3u8
+!frontend/tests/fixtures/hls/*.m4s
 !frontend/*.ts
 !frontend/src/**/*.ts
 !frontend/tests/e2e/*.ts

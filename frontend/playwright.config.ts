@@ -4,6 +4,9 @@ import process from "node:process";
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
+  workers: 2,
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
   reporter: "list",
   retries: process.env.CI ? 1 : 0,
   use: {

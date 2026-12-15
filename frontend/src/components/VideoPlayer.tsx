@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isHlsSource, useHlsPlayback } from "./useHlsPlayback";
 import styles from "./VideoPlayer.module.css";
 
 type Progress = { currentTime: number; completed: boolean };
@@ -35,6 +36,8 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [pictureInPicture, setPictureInPicture] = useState(false);
+  const onFatal = useCallback(() => setError(true), []);
+  const hls = useHlsPlayback(videoRef, src, retry, onFatal);
 
   const saveProgress = useCallback((video: HTMLVideoElement, completed = false) => {
     if (!Number.isFinite(video.currentTime) || video.currentTime < 0) return;
@@ -155,7 +158,7 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
         key={retry}
         ref={videoRef}
         className="video-player"
-        src={src}
+        src={isHlsSource(src) ? undefined : src}
         controls
         playsInline
         preload="metadata"
@@ -192,6 +195,23 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
           </select>
         </label>
         {pictureInPicture && <button type="button" onClick={togglePictureInPicture}>Picture in picture</button>}
+        {hls.levels.length > 0 && <label className={styles.speed}>Quality
+          <select aria-label="Stream quality" value={hls.level} onChange={(event) => hls.selectLevel(Number(event.target.value))}>
+            <option value={-1}>Auto</option>
+            {hls.levels.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>}
+        {hls.audioTracks.length > 1 && <label className={styles.speed}>Audio
+          <select aria-label="Audio track" value={hls.audio} onChange={(event) => hls.selectAudio(Number(event.target.value))}>
+            {hls.audioTracks.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>}
+        {hls.subtitleTracks.length > 0 && <label className={styles.speed}>Subtitles
+          <select aria-label="Subtitle track" value={hls.subtitle} onChange={(event) => hls.selectSubtitle(Number(event.target.value))}>
+            <option value={-1}>Off</option>
+            {hls.subtitleTracks.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>}
       </div>
       <label className={styles.seek}>
         <span>{formatTime(currentTime)} <span aria-hidden="true">/</span> {formatTime(duration)}</span>

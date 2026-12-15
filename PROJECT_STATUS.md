@@ -78,9 +78,19 @@ Updated: 2026-12-15
 - [x] Generate a 20-second synthetic H.264/AAC fixture (320×180, 509,551 bytes) and serve it from a development-only route with byte-range support. It is not a catalog title; the route returns 404 in production.
 - [x] Add Playwright 1.66.0 end-to-end tests; **2 passed** for decoded frames, playback advancement, pause/resume, seeking, skip controls, speed, and resume after reload.
 - [x] Frontend TypeScript check and production build pass.
-- [ ] Adaptive HLS playback, manifest track selection, and stream quality controls remain unimplemented.
+- [x] Phase 8 adds adaptive HLS playback and manifest controls.
 - [ ] Playback progress is browser-local; authenticated database persistence and cross-device synchronization remain unimplemented.
 - [ ] No authorized film source has passed Cinevora app playback; the Commons candidate remains unpublished because its distant seek failed.
+
+## Phase 8 — Adaptive HLS player
+
+- [x] Add HLS.js 1.7.5 with lazy loading, native HLS fallback, bounded fatal error recovery, and cleanup on source changes.
+- [x] Expose manifest quality, audio, and subtitle controls when the browser supports HLS.js and the stream provides those tracks.
+- [x] Generate a 647 KB synthetic HLS fixture with two video renditions, two audio tracks, and WebVTT subtitles; serve it only in development.
+- [x] Playwright: **3 passed**, including real HLS playback, quality switching, audio segment loading, subtitle cue decoding, and existing MP4 checks.
+- [x] Frontend typecheck and production build passed; production returned 404 for the HLS fixture page and endpoint.
+- [ ] Backend verification of external HLS manifests and segments remains unimplemented; no external HLS source is published.
+- [ ] Native HLS track selection depends on browser controls and has not been tested on Safari.
 
 ## Verified media
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add lazy HLS.js playback with native fallback, quality/audio/subtitle selection, bounded recovery, and a development-only synthetic HLS fixture. Browser playback suite: 3 passed; production build and test-route isolation checks passed.
+
 - Initialize repository safety rules, environment template, brand positioning, architecture outline, and project status tracking.
 - Document the missing local Python/Docker/GitHub CLI prerequisites.
 - Add the initial catalog UI and verified-only catalog API/data model, Docker Compose configuration, CI workflow, and API regression tests.
