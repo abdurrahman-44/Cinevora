@@ -138,6 +138,18 @@ Updated: 2026-12-16
 - [x] Frontend TypeScript check and optimized production build passed.
 - [ ] No additional media has been cleared and independently playback-verified; the existing verified Big Buck Bunny remains the only published title.
 
+## Roadmap Phase 11 — Search and discovery
+
+- [x] Add paginated `/api/v1/search` with title, description, cast/director, genre, language, year, runtime, content-type, and sort filters. Only individually verified films and series with at least one visible verified episode can appear.
+- [x] Add age-scoped suggestions and available filter options. Add profile-partitioned recent searches in browser storage and aggregate popular title/genre topics only after repeated real searches; popular terms are not tied to accounts.
+- [x] Add a responsive `/discover` page with debounced suggestions, genre/language/year/runtime filters, sort, pagination, recent searches, and real popular topics. The homepage links to the advanced search page.
+- [x] Add migration `20261216_07` with catalog filter indexes, search popularity aggregation, and conditional PostgreSQL GIN full-text indexes. SQLite upgrade and Alembic schema check passed.
+- [x] Backend suite: **49 passed** with FFprobe configured; Ruff and frontend TypeScript passed. SQLite migration and Alembic schema check passed.
+- [x] Full Playwright suite: **8 passed**, including discovery suggestions/filters, responsive catalog, series navigation, MP4 and HLS playback.
+- [x] Separate real browser-to-API discovery integration: **1 passed** against the migrated local SQLite catalog and its verified Big Buck Bunny record.
+- [x] Optimized production build passed, including the static `/discover` route.
+- [ ] PostgreSQL full-text query/index use cannot be exercised until PostgreSQL is available; SQLite behavior is covered.
+
 ## Verified media
 
 - Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.

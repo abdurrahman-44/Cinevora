@@ -104,3 +104,53 @@ class MovieMetadataInput(BaseModel):
     directors: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]] = Field(default_factory=list)
     content_rating: Literal["all", "teen", "adult"] | None = None
     review_reference: Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=1000)] | None = None
+
+
+class SearchItem(BaseModel):
+    id: str
+    kind: Literal["film", "series"]
+    title: str
+    description: str
+    release_year: int | None
+    genres: list[str]
+    language_code: str | None
+    duration_seconds: float | None = None
+    content_rating: Literal["all", "teen", "adult"] | None = None
+    poster_url: str | None = None
+    license_type: str | None = None
+    license_url: str | None = None
+    rights_holder: str | None = None
+    attribution: str | None = None
+    cast: list[str] = Field(default_factory=list)
+    directors: list[str] = Field(default_factory=list)
+
+
+class SearchResponse(BaseModel):
+    items: list[SearchItem]
+    total: int
+    offset: int
+    limit: int
+
+
+class SearchSuggestion(BaseModel):
+    id: str
+    kind: Literal["film", "series"]
+    title: str
+
+
+class SearchLanguage(BaseModel):
+    code: str
+    name: str
+
+
+class SearchOptions(BaseModel):
+    genres: list[str]
+    languages: list[SearchLanguage]
+    year_min: int | None
+    year_max: int | None
+    runtime_max_minutes: int | None
+
+
+class PopularSearch(BaseModel):
+    term: str
+    search_count: int

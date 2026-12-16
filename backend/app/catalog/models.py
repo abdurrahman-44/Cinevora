@@ -40,6 +40,8 @@ class Movie(Base):
             "content_rating IS NULL OR content_rating IN ('all', 'teen', 'adult')",
             name="ck_movies_content_rating",
         ),
+        Index("ix_movies_release_year", "release_year"),
+        Index("ix_movies_language_kind", "language_code", "kind"),
         CheckConstraint(
             "consecutive_source_failures >= 0",
             name="ck_movies_nonnegative_source_failures",
@@ -199,6 +201,7 @@ class Genre(Base):
 
 class MovieGenre(Base):
     __tablename__ = "movie_genres"
+    __table_args__ = (Index("ix_movie_genres_genre_key", "genre_key"),)
     movie_id: Mapped[str] = mapped_column(
         ForeignKey("movies.id", ondelete="CASCADE"), primary_key=True
     )
@@ -217,6 +220,7 @@ class MovieCredit(Base):
     __tablename__ = "movie_credits"
     __table_args__ = (
         CheckConstraint("role IN ('actor', 'director')", name="ck_movie_credits_role"),
+        Index("ix_movie_credits_person_role", "person_id", "role", "movie_id"),
     )
     movie_id: Mapped[str] = mapped_column(
         ForeignKey("movies.id", ondelete="CASCADE"), primary_key=True
@@ -230,6 +234,10 @@ class MovieCredit(Base):
 
 class Series(Base):
     __tablename__ = "series"
+    __table_args__ = (
+        Index("ix_series_release_year", "release_year"),
+        Index("ix_series_language", "language_code"),
+    )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     title: Mapped[str] = mapped_column(String(240), index=True)
     description: Mapped[str] = mapped_column(Text, default="")
@@ -243,6 +251,7 @@ class Series(Base):
 
 class SeriesGenre(Base):
     __tablename__ = "series_genres"
+    __table_args__ = (Index("ix_series_genres_genre_key", "genre_key"),)
     series_id: Mapped[str] = mapped_column(
         ForeignKey("series.id", ondelete="CASCADE"), primary_key=True
     )
@@ -287,4 +296,17 @@ class AuditEvent(Base):
     details: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=func.now(), index=True
+    )
+
+
+class SearchPopularity(Base):
+    __tablename__ = "search_popularity"
+    __table_args__ = (
+        CheckConstraint("search_count >= 1", name="ck_search_popularity_positive_count"),
+        Index("ix_search_popularity_rank", "search_count", "last_searched_at"),
+    )
+    term: Mapped[str] = mapped_column(String(80), primary_key=True)
+    search_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    last_searched_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=func.now(), nullable=False
     )

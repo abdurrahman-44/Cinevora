@@ -9,8 +9,11 @@ from sqlalchemy.pool import StaticPool
 
 from app.accounts.models import Permission, Role
 from app.catalog.models import (
+    Genre,
     Language,
     Movie,
+    MovieCredit,
+    Person,
     PlaybackVerification,
     RightsReview,
     SourceVerification,
@@ -212,6 +215,11 @@ def test_series_episode_requires_individual_verified_source_and_admin_permission
         assert listed.status_code == 200 and listed.json()[0]["movie_id"] == candidate_id
         assert client.get(f"/api/v1/movies/{candidate_id}").json()["kind"] == "episode"
         assert candidate_id not in [movie["id"] for movie in client.get("/api/v1/movies").json()]
+        series_search = client.get("/api/v1/search", params={
+            "q": "A reviewed open series", "content_type": "series",
+        })
+        assert series_search.status_code == 200
+        assert [item["title"] for item in series_search.json()["items"]] == ["A reviewed open series"]
 
         profile = client.post("/api/v1/profiles", headers=origin, json={
             "display_name": "All ages", "age_limit": "all", "account_password": "Forest lights travel 731!",
@@ -225,12 +233,18 @@ def test_series_episode_requires_individual_verified_source_and_admin_permission
             json={"content_rating": "teen", "review_reference": "Editorial review against the full episode."})
         assert rating.status_code == 200, rating.text
         assert client.get(f"/api/v1/movies/{candidate_id}?profile_id={profile_id}").status_code == 404
+        assert client.get("/api/v1/search", params={
+            "q": "A reviewed open series", "content_type": "series", "profile_id": profile_id,
+        }).json()["total"] == 0
         assert client.get(f"/api/v1/movies?profile_id={profile_id}").json() == []
         assert client.get(f"/api/v1/series/{series_id}/seasons/{season_id}/episodes?profile_id={profile_id}").json() == []
         rating = client.patch(f"/api/v1/admin/movies/{candidate_id}/metadata", headers=origin,
             json={"content_rating": "all", "review_reference": "Editorial review confirms this is all ages."})
         assert rating.status_code == 200
         assert client.get(f"/api/v1/movies/{candidate_id}?profile_id={profile_id}").status_code == 200
+        assert client.get("/api/v1/search", params={
+            "q": "A reviewed open series", "content_type": "series", "profile_id": profile_id,
+        }).json()["total"] == 1
         assert client.get(f"/api/v1/series/{series_id}/seasons/{season_id}/episodes?profile_id={profile_id}").json()
 
         disabled = client.patch(
@@ -240,6 +254,73 @@ def test_series_episode_requires_individual_verified_source_and_admin_permission
         assert client.get(f"/api/v1/series/{series_id}").status_code == 404
         assert client.get(f"/api/v1/movies/{candidate_id}").status_code == 404
         assert client.get(f"/api/v1/episodes/by-movie/{candidate_id}").status_code == 404
+        assert client.get("/api/v1/search", params={
+            "q": "A reviewed open series", "content_type": "series",
+        }).json()["total"] == 0
+    finally:
+        app.dependency_overrides.clear()
+        client.close()
+
+
+def test_search_filters_metadata_paginates_and_tracks_only_real_public_topics() -> None:
+    client, factory = client_with_test_db()
+    try:
+        film = make_movie("Tamil River", VerificationStatus.VERIFIED)
+        film.language_code = "ta"
+        film.content_rating = "all"
+        film.duration_seconds = 1800
+        actor = Person(name="Maya River")
+        director = Person(name="Arun Lake")
+        genre = Genre(key="animation", name="Animation")
+        with factory() as session:
+            add_movie(session, film)
+            film.normalized_genres = [genre]
+            film.credit_links = [
+                MovieCredit(person=actor, role="actor"),
+                MovieCredit(person=director, role="director"),
+            ]
+            session.add(make_movie("Pending Tamil River", VerificationStatus.PENDING_REVIEW))
+            second = make_movie("Tamil River Two", VerificationStatus.VERIFIED)
+            second.language_code = "ta"
+            second.content_rating = "all"
+            second.duration_seconds = 1200
+            second.normalized_genres = [genre]
+            add_movie(session, second)
+            session.commit()
+
+        with client:
+            by_cast = client.get("/api/v1/search", params={"q": "Maya River", "content_type": "film"})
+            assert by_cast.status_code == 200, by_cast.text
+            assert [item["title"] for item in by_cast.json()["items"]] == ["Tamil River"]
+            assert by_cast.json()["items"][0]["cast"] == ["Maya River"]
+
+            filtered = client.get("/api/v1/search", params={
+                "genre": "Animation", "language_code": "ta", "year_from": 2024,
+                "year_to": 2024, "min_runtime": 20, "max_runtime": 40, "sort": "year_desc",
+            })
+            assert filtered.status_code == 200, filtered.text
+            assert filtered.json()["total"] == 2
+            page = client.get("/api/v1/search", params={
+                "genre": "Animation", "language_code": "ta", "offset": 1, "limit": 1,
+            })
+            assert page.json()["total"] == 2 and len(page.json()["items"]) == 1
+            assert page.json()["items"][0]["title"] == "Tamil River Two"
+
+            suggestions = client.get("/api/v1/search/suggestions", params={"q": "Tamil"})
+            assert suggestions.status_code == 200
+            assert {row["title"] for row in suggestions.json()} == {"Tamil River", "Tamil River Two"}
+            options = client.get("/api/v1/search/options")
+            assert "Animation" in options.json()["genres"]
+            assert {language["code"] for language in options.json()["languages"]} == {"ta"}
+
+            for _ in range(2):
+                popular = client.get("/api/v1/search", params={"q": "Tamil River", "content_type": "film"})
+                assert popular.status_code == 200
+            popular_rows = client.get("/api/v1/search/popular").json()
+            assert popular_rows[0] == {"term": "tamil river", "search_count": 2}
+            assert client.get("/api/v1/search", params={
+                "min_runtime": 40, "max_runtime": 20,
+            }).status_code == 422
     finally:
         app.dependency_overrides.clear()
         client.close()

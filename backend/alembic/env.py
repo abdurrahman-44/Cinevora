@@ -14,6 +14,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
+POSTGRES_SEARCH_INDEXES = {"ix_movies_search_fts", "ix_series_search_fts"}
 if not config.get_main_option("sqlalchemy.url"):
     database_url = get_settings().database_url
     config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
@@ -28,6 +29,11 @@ def compare_type(_context, _inspected_column, _metadata_column, inspected_type, 
     ):
         return False
     return None
+
+
+def include_object(_object, name, object_type, reflected, _compare_to):
+    # These expression indexes are created conditionally by the migration on PostgreSQL.
+    return not (reflected and object_type == "index" and name in POSTGRES_SEARCH_INDEXES)
 
 
 def run_migrations_offline() -> None:
@@ -49,7 +55,12 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata, compare_type=compare_type)
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            compare_type=compare_type,
+            include_object=include_object,
+        )
         with context.begin_transaction():
             context.run_migrations()
 

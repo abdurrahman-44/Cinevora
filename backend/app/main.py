@@ -7,6 +7,7 @@ from app import catalog  # noqa: F401 - ensures catalog models are registered
 from app.accounts.profiles import router as profiles_router
 from app.accounts.routes import router as accounts_router
 from app.catalog.routes import router as catalog_router
+from app.catalog.search_routes import router as search_router
 from app.catalog.series_routes import admin as catalog_admin_router
 from app.catalog.series_routes import episodes as episodes_router
 from app.catalog.series_routes import public as series_router
@@ -28,6 +29,7 @@ app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(series_router, prefix="/api/v1")
 app.include_router(episodes_router, prefix="/api/v1")
 app.include_router(catalog_admin_router, prefix="/api/v1")
+app.include_router(search_router, prefix="/api/v1")
 app.include_router(media_router, prefix="/api/v1")
 app.include_router(accounts_router, prefix="/api/v1")
 app.include_router(profiles_router, prefix="/api/v1")
