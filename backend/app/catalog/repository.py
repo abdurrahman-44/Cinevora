@@ -2,9 +2,12 @@ from sqlalchemy import and_, exists, or_, select
 from sqlalchemy.orm import Session
 
 from app.catalog.models import (
+    Episode,
     Movie,
     PlaybackVerification,
     RightsReview,
+    Season,
+    Series,
     SourceVerification,
     VerificationStatus,
 )
@@ -35,14 +38,24 @@ def _publication_evidence_complete():
             SourceVerification.movie_id == Movie.id,
             SourceVerification.passed.is_(True),
             or_(
-                and_(SourceVerification.source_kind == "direct", SourceVerification.range_supported.is_(True)),
-                and_(SourceVerification.source_kind == "hls", SourceVerification.manifest_verified.is_(True),
-                     SourceVerification.manifest_count > 0, SourceVerification.segment_count > 0),
-                and_(SourceVerification.source_kind == "local", SourceVerification.range_supported.is_(True),
-                     SourceVerification.asset_sha256.is_not(None),
-                     SourceVerification.asset_sha256 == Movie.asset_sha256,
-                     SourceVerification.source_media_url.is_not(None),
-                     SourceVerification.source_media_url == Movie.source_media_url),
+                and_(
+                    SourceVerification.source_kind == "direct",
+                    SourceVerification.range_supported.is_(True),
+                ),
+                and_(
+                    SourceVerification.source_kind == "hls",
+                    SourceVerification.manifest_verified.is_(True),
+                    SourceVerification.manifest_count > 0,
+                    SourceVerification.segment_count > 0,
+                ),
+                and_(
+                    SourceVerification.source_kind == "local",
+                    SourceVerification.range_supported.is_(True),
+                    SourceVerification.asset_sha256.is_not(None),
+                    SourceVerification.asset_sha256 == Movie.asset_sha256,
+                    SourceVerification.source_media_url.is_not(None),
+                    SourceVerification.source_media_url == Movie.source_media_url,
+                ),
             ),
             SourceVerification.checked_at == Movie.technical_verified_at,
             SourceVerification.source_provider == Movie.source_provider,
@@ -59,24 +72,101 @@ def _publication_evidence_complete():
 
 
 def has_publication_evidence(session: Session, movie_id: str) -> bool:
-    return session.scalar(select(Movie.id).where(Movie.id == movie_id, *_publication_evidence_complete())) is not None
+    return (
+        session.scalar(
+            select(Movie.id).where(Movie.id == movie_id, *_publication_evidence_complete())
+        )
+        is not None
+    )
 
 
-def list_verified_movies(session: Session) -> list[Movie]:
+def _rating_conditions(age_limit: str | None) -> tuple:
+    if age_limit == "all":
+        return (Movie.content_rating == "all",)
+    if age_limit == "teen":
+        return (Movie.content_rating.in_(["all", "teen"]),)
+    return ()
+
+
+def list_verified_movies(session: Session, age_limit: str | None = None) -> list[Movie]:
     statement = (
         select(Movie)
-        .where(Movie.verification_status == VerificationStatus.VERIFIED, Movie.verified_at.is_not(None),
-               *_publication_evidence_complete())
+        .where(
+            Movie.verification_status == VerificationStatus.VERIFIED,
+            Movie.verified_at.is_not(None),
+            Movie.kind == "film",
+            *_rating_conditions(age_limit),
+            *_publication_evidence_complete(),
+        )
         .order_by(Movie.title.asc())
     )
     return list(session.scalars(statement))
 
 
-def get_verified_movie(session: Session, movie_id: str) -> Movie | None:
+def get_verified_movie(session: Session, movie_id: str, age_limit: str | None = None) -> Movie | None:
+    active_episode = exists(
+        select(Episode.id)
+        .join(Season, Episode.season_id == Season.id)
+        .join(Series, Season.series_id == Series.id)
+        .where(Episode.movie_id == Movie.id, Movie.kind == "episode", Series.enabled.is_(True))
+    )
     statement = select(Movie).where(
         Movie.id == movie_id,
         Movie.verification_status == VerificationStatus.VERIFIED,
         Movie.verified_at.is_not(None),
+        or_(Movie.kind == "film", active_episode),
+        *_rating_conditions(age_limit),
         *_publication_evidence_complete(),
     )
     return session.scalar(statement)
+
+
+def list_verified_series(
+    session: Session, *, offset: int = 0, limit: int = 24, age_limit: str | None = None
+) -> list[Series]:
+    playable = exists(
+        select(Episode.id)
+        .join(Season, Episode.season_id == Season.id)
+        .join(Movie, Episode.movie_id == Movie.id)
+        .where(
+            Season.series_id == Series.id,
+            Movie.kind == "episode",
+            Movie.verification_status == VerificationStatus.VERIFIED,
+            Movie.verified_at.is_not(None),
+            *_rating_conditions(age_limit),
+            *_publication_evidence_complete(),
+        )
+    )
+    statement = (
+        select(Series)
+        .where(Series.enabled.is_(True), playable)
+        .order_by(Series.title)
+        .offset(offset)
+        .limit(limit)
+    )
+    return list(session.scalars(statement))
+
+
+def list_verified_episodes(
+    session: Session, season_id: str, *, offset: int = 0, limit: int = 50,
+    age_limit: str | None = None,
+) -> list[tuple[Episode, Movie]]:
+    statement = select(Episode, Movie).join(Movie, Episode.movie_id == Movie.id)
+    statement = statement.join(Season, Episode.season_id == Season.id).join(
+        Series, Season.series_id == Series.id
+    )
+    statement = (
+        statement.where(
+            Episode.season_id == season_id,
+            Series.enabled.is_(True),
+            Movie.kind == "episode",
+            Movie.verification_status == VerificationStatus.VERIFIED,
+            Movie.verified_at.is_not(None),
+            *_rating_conditions(age_limit),
+            *_publication_evidence_complete(),
+        )
+        .order_by(Episode.number)
+        .offset(offset)
+        .limit(limit)
+    )
+    return list(session.execute(statement).all())

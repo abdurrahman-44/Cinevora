@@ -1,6 +1,7 @@
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
+from app.accounts import models as account_models  # noqa: F401
 from app.catalog.importing import import_candidate
 from app.catalog.models import Movie, VerificationStatus
 from app.catalog.providers.wikimedia_commons import (

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add normalized languages, genres, cast, directors, content ratings, and durations; add auditable administrator metadata edits and series, season, and episode APIs. Films and episodes remain hidden unless each media source has complete rights, technical, and playback evidence. Add profile-aware age filtering, series and episode pages, and episode navigation. Phase 13 backend: 48 passed with FFprobe configured; Playwright: 7 passed; frontend production checks recorded in `PROJECT_STATUS.md`.
+
 - Add Argon2id accounts, rotating HTTP only sessions, password reset email, role permissions, device management, and isolated viewer profiles with optional PINs. Add account screens and an interactive administrator bootstrap command.
 
 - Redesign the homepage with a responsive cinematic feature, accessible catalog search and states, original branding, and an attributed Blender film still.

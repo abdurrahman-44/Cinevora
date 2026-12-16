@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUpRight, Clapperboard, Play, Search, ShieldCheck } from "lucide-react";
 import { AccountLink } from "@/components/AccountLink";
 import styles from "./home.module.css";
+import { SeriesRail } from "@/components/SeriesRail";
+import { useAccount } from "@/components/AppProviders";
+import { useProfileSelection } from "@/lib/account";
 
 type Movie = {
   id: string; title: string; description: string; release_year: number | null; genres: string[];
@@ -61,15 +64,22 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "offline">("loading");
   const [attempt, setAttempt] = useState(0);
+  const account = useAccount();
+  const selectionHydrated = useProfileSelection((state) => state.hydrated);
+  const selectionOwner = useProfileSelection((state) => state.accountId);
+  const storedProfile = useProfileSelection((state) => state.profileId);
+  const profileId = selectionOwner === account.data?.id ? storedProfile : null;
 
   useEffect(() => {
+    if (account.isLoading || !selectionHydrated) return;
     const controller = new AbortController();
-    fetch(`${api}/api/v1/movies`, { signal: controller.signal })
+    const query = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : "";
+    fetch(`${api}/api/v1/movies${query}`, { signal: controller.signal, credentials: "include" })
       .then((response) => { if (!response.ok) throw new Error("Catalog unavailable"); return response.json() as Promise<Movie[]>; })
       .then((data) => { setMovies(data); setStatus("ready"); })
       .catch((error: unknown) => { if (!(error instanceof Error && error.name === "AbortError")) setStatus("offline"); });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, account.isLoading, selectionHydrated, profileId]);
 
   const filtered = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -97,6 +107,7 @@ export default function Home() {
       </div>}
       {status === "ready" && filtered.length > 0 && <div className={styles.grid}>{filtered.map((movie) => <FilmCard key={movie.id} movie={movie} />)}</div>}
     </section>
+    <SeriesRail />
     <section className={styles.promise} id="about">
       <p className={styles.eyebrow}>01 / The promise</p>
       <div><h2>Free to watch should mean <em>free to trust.</em></h2><p>Every film is checked for its source, license and playable video before it reaches the collection.</p></div>

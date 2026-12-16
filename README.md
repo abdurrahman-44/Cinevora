@@ -6,7 +6,7 @@ Cinevora is a free-to-watch streaming platform focused on rights-cleared media, 
 
 ## Current status
 
-The repository contains a responsive cinematic verified-only catalog, FastAPI API, Alembic evidence tables, Blender and Wikimedia Commons intake, direct and restricted HLS verification, local MP4 delivery, and an HTML5/HLS.js player. Accounts, rotating sessions, and viewer profiles are available; guest progress is browser-local. Cross-device progress, the operator dashboard, and other platform features remain in development. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+The repository contains a responsive verified-only catalog, normalized film metadata, series and episode browsing, profile-scoped age filters, FastAPI APIs, Alembic evidence tables, Blender and Wikimedia Commons intake, direct and restricted HLS verification, local MP4 delivery, and an HTML5/HLS.js player. Accounts, rotating sessions, and viewer profiles are available; guest progress is browser-local. Cross-device progress, the operator dashboard, and other platform features remain in development. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Intended architecture
 
@@ -42,6 +42,7 @@ Public accessibility does not establish redistribution rights. Each title needs 
 ## Setup
 
 See [account operations](docs/accounts.md) for session security, password reset email configuration, and administrator setup.
+See the [catalog guide](docs/catalog.md) for film, series, episode, metadata, and profile-rating behavior.
 
 The isolated account browser integration can be run from PowerShell with `$env:CINEVORA_TEST_ACCOUNTS='1'; npm --prefix frontend run test:accounts` after installing `uv` and the frontend dependencies.
 

@@ -44,6 +44,13 @@ def accessible_profile(profile_id: str, principal: Principal, db: Session) -> Vi
     return profile
 
 
+def selected_profile_age(profile_id: str | None, request: Request, db: Session) -> str | None:
+    if not profile_id:
+        return None
+    principal = current_principal(request, db)
+    return accessible_profile(profile_id, principal, db).age_limit
+
+
 @router.get("", response_model=list[ProfilePublic])
 def list_profiles(principal: Principal = Depends(current_principal), db: Session = Depends(get_db)):
     return db.scalars(

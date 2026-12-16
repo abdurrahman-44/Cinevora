@@ -82,11 +82,20 @@ def record_source_verification(
     passed = bool(
         result.passed
         and transport.error is None
-        and (transport.range_supported if result.source_kind == "direct" else
-             result.source_kind == "hls" and result.manifest_verified and result.manifest_count > 0
-             and result.segment_count > 0 or result.source_kind == "local" and transport.range_supported
-             and result.asset_sha256 is not None and result.asset_sha256 == movie.asset_sha256
-             and result.source_media_url is not None and result.source_media_url == movie.source_media_url)
+        and (
+            transport.range_supported
+            if result.source_kind == "direct"
+            else result.source_kind == "hls"
+            and result.manifest_verified
+            and result.manifest_count > 0
+            and result.segment_count > 0
+            or result.source_kind == "local"
+            and transport.range_supported
+            and result.asset_sha256 is not None
+            and result.asset_sha256 == movie.asset_sha256
+            and result.source_media_url is not None
+            and result.source_media_url == movie.source_media_url
+        )
         and probe is not None
         and probe.audio_codec is not None
     )
@@ -114,7 +123,9 @@ def record_source_verification(
         audio_codec=probe.audio_codec if probe else None,
         width=probe.width if probe else None,
         height=probe.height if probe else None,
-        error=None if passed else result.error or transport.error or "Source verification did not pass",
+        error=None
+        if passed
+        else result.error or transport.error or "Source verification did not pass",
     )
     session.add(row)
     session.flush()
@@ -122,10 +133,12 @@ def record_source_verification(
     if passed:
         movie.source_verification_id = row.id
         movie.technical_verified_at = row.checked_at
+        movie.duration_seconds = row.duration_seconds
         movie.consecutive_source_failures = 0
     else:
         movie.source_verification_id = None
         movie.technical_verified_at = None
+        movie.duration_seconds = None
         movie.consecutive_source_failures += 1
         if movie.verification_status == VerificationStatus.VERIFIED:
             movie.verification_status = VerificationStatus.TEMPORARILY_UNAVAILABLE
@@ -152,7 +165,13 @@ def record_playback_verification(
     if not math.isfinite(played_seconds) or played_seconds < 0:
         raise ValueError("Played time must be a finite, nonnegative number")
 
-    passed = bool(playback_started and time_advanced and played_seconds > 0 and seek_attempted and seek_succeeded)
+    passed = bool(
+        playback_started
+        and time_advanced
+        and played_seconds > 0
+        and seek_attempted
+        and seek_succeeded
+    )
     row = PlaybackVerification(
         movie_id=movie.id,
         checked_at=checked_at or datetime.now(UTC),
@@ -163,7 +182,9 @@ def record_playback_verification(
         seek_attempted=seek_attempted,
         seek_succeeded=seek_succeeded,
         passed=passed,
-        error=None if passed else error or "Browser playback, time advancement, and seeking must all pass",
+        error=None
+        if passed
+        else error or "Browser playback, time advancement, and seeking must all pass",
     )
     session.add(row)
     session.flush()

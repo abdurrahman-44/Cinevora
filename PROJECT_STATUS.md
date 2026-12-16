@@ -1,6 +1,6 @@
 # Cinevora project status
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 
 ## Phase 1 — Environment and repository
 
@@ -124,7 +124,19 @@ Updated: 2026-12-15
 - [x] Add account and profile screens, session management, cookie protections, trusted origin checks, credential throttling, and optional SMTP reset delivery configuration.
 - [x] SQLite migration checks and backend suite: **47 passed**; Ruff, TypeScript, and the production frontend build passed. npm audit reported zero vulnerabilities. Live Playwright account flow: **1 passed** against an isolated API and database, covering registration, PIN unlock, signout, login, and deletion.
 - [x] The additive account migration and Alembic schema check passed on the ignored local catalog database.
-- [ ] Email verification is optional and not implemented. SMTP delivery and PostgreSQL behavior have not been verified with external services. Age limits are stored; catalog enforcement awaits content ratings and scoped discovery.
+- [ ] Email verification is optional and not implemented. SMTP delivery and PostgreSQL behavior have not been verified with external services.
+
+## Phase 13 — Normalized catalog and episodic browsing
+
+- [x] Add normalized languages, genres, cast, directors, content ratings, runtime, series, seasons, episodes, and audit events. Migration `20261216_06` seeds common language codes and converts existing film genres while preserving their legacy values.
+- [x] Add public series/season/episode routes that expose only titles with complete per-title rights, source, and playback evidence. Episodes remain excluded from the standalone film list; disabling a series blocks its episodes.
+- [x] Add audited `catalog:manage` APIs for metadata, ratings, series, seasons, and episode assignment. Rating changes require an editorial review reference; assigning an episode cannot directly publish an unreviewed media source.
+- [x] Enforce selected-profile content ratings in film, series, episode, and watch-detail queries; unrated content is excluded for child profiles. Profile-specific results are non-cacheable.
+- [x] Add series discovery and season pages, episode metadata, and previous/next episode links. Search remains a client-side title, description, and genre filter; the metadata operator interface is API-only.
+- [x] Backend suite: **48 passed** with FFprobe configured; Ruff passed. SQLite upgrade to `20261216_06` and Alembic schema check passed.
+- [x] Complete Playwright suite: **7 passed**, covering catalog search/retry/mobile layout, series-to-episode navigation, MP4 playback, resume, and HLS controls.
+- [x] Frontend TypeScript check and optimized production build passed.
+- [ ] No additional media has been cleared and independently playback-verified; the existing verified Big Buck Bunny remains the only published title.
 
 ## Verified media
 
@@ -134,6 +146,6 @@ Updated: 2026-12-15
 ## Blockers and remaining work
 
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
-- Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; the local sessions were stopped to isolate the current test run. The API used SQLite rather than PostgreSQL.
+- Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; local API data remains SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Series, search and discovery, watchlists, recommendations, administration, creator workflows, watch parties, PWA, and deployment validation remain to be implemented. Accounts and profiles are covered in Phase 12.
+- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Watchlists, synchronized viewing history, recommendations, operator dashboard, creator workflows, watch parties, PWA, and deployment validation remain to be implemented. Accounts and profiles are covered in Phase 12; series browsing and scoped catalog filtering are covered in Phase 13.

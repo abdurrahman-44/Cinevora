@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.accounts import models as account_models  # noqa: F401
 from app.catalog.models import Movie, VerificationStatus
 from app.db import Base
 from app.media.records import (

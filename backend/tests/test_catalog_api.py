@@ -7,7 +7,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.accounts.models import Permission, Role
 from app.catalog.models import (
+    Language,
     Movie,
     PlaybackVerification,
     RightsReview,
@@ -44,6 +46,22 @@ def client_with_test_db() -> tuple[TestClient, sessionmaker[Session]]:
     )
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    grants = {
+        "guest": [], "viewer": ["library:use"],
+        "creator": ["library:use", "creator:submit"],
+        "moderator": ["library:use", "reports:moderate"],
+        "administrator": ["library:use", "reports:moderate", "catalog:manage", "users:manage", "platform:manage"],
+        "super_administrator": ["library:use", "reports:moderate", "catalog:manage", "users:manage", "platform:manage", "roles:manage"],
+    }
+    with factory() as db:
+        db.add_all([Language(code=code, name=name) for code, name in (
+            ("en", "English"), ("ta", "Tamil"), ("si", "Sinhala"), ("hi", "Hindi"),
+            ("ml", "Malayalam"), ("te", "Telugu"),
+        )])
+        permissions = {key: Permission(key=key) for values in grants.values() for key in values}
+        db.add_all(permissions.values())
+        db.add_all([Role(key=key, permissions=[permissions[p] for p in values]) for key, values in grants.items()])
+        db.commit()
 
     def override_get_db() -> Iterator[Session]:
         session = factory()
@@ -117,7 +135,111 @@ def test_database_rejects_verified_movie_without_evidence() -> None:
             except IntegrityError:
                 session.rollback()
             else:
-                raise AssertionError("Database accepted a verified movie without evidence references")
+                raise AssertionError(
+                    "Database accepted a verified movie without evidence references"
+                )
+    finally:
+        app.dependency_overrides.clear()
+        client.close()
+
+
+def test_series_episode_requires_individual_verified_source_and_admin_permission() -> None:
+    client, factory = client_with_test_db()
+    try:
+        response = client.post(
+            "/api/v1/auth/register",
+            headers={"Origin": "http://localhost:3000"},
+            json={
+                "email": "series-editor@example.com",
+                "password": "Forest lights travel 731!",
+                "display_name": "Editor",
+            },
+        )
+        assert response.status_code == 201
+        candidate = make_movie("Official episode candidate", VerificationStatus.PENDING_REVIEW)
+        candidate.genres = "Animation"
+        with factory() as session:
+            session.add(candidate)
+            session.commit()
+            candidate_id = candidate.id
+
+        origin = {"Origin": "http://localhost:3000"}
+        data = {
+            "title": "A reviewed open series",
+            "description": "Test metadata",
+            "release_year": 2024,
+            "language_code": "en",
+            "genres": ["Animation"],
+            "enabled": True,
+        }
+        assert client.post("/api/v1/admin/series", headers=origin, json=data).status_code == 403
+        with factory() as session:
+            from app.accounts.models import User
+
+            user = session.query(User).filter_by(email="series-editor@example.com").one()
+            user.role_key = "administrator"
+            session.commit()
+
+        response = client.post("/api/v1/admin/series", headers=origin, json=data)
+        assert response.status_code == 201, response.text
+        series_id = response.json()["id"]
+        response = client.post(
+            f"/api/v1/admin/series/{series_id}/seasons",
+            headers=origin,
+            json={"number": 1, "title": "Season One"},
+        )
+        assert response.status_code == 201, response.text
+        season_id = response.json()["id"]
+        response = client.post(
+            f"/api/v1/admin/seasons/{season_id}/episodes",
+            headers=origin,
+            json={"number": 1, "movie_id": candidate_id, "title": "Episode One"},
+        )
+        assert response.status_code == 201, response.text
+        assert client.get(f"/api/v1/series/{series_id}").status_code == 404
+        assert client.get(f"/api/v1/movies/{candidate_id}").status_code == 404
+
+        with factory() as session:
+            movie = session.get(Movie, candidate_id)
+            assert movie
+            movie.verification_status = VerificationStatus.VERIFIED
+            add_movie(session, movie)
+            session.commit()
+        response = client.get(f"/api/v1/series/{series_id}")
+        assert response.status_code == 200, response.text
+        assert response.json()["seasons"][0]["episode_count"] == 1
+        listed = client.get(f"/api/v1/series/{series_id}/seasons/{season_id}/episodes")
+        assert listed.status_code == 200 and listed.json()[0]["movie_id"] == candidate_id
+        assert client.get(f"/api/v1/movies/{candidate_id}").json()["kind"] == "episode"
+        assert candidate_id not in [movie["id"] for movie in client.get("/api/v1/movies").json()]
+
+        profile = client.post("/api/v1/profiles", headers=origin, json={
+            "display_name": "All ages", "age_limit": "all", "account_password": "Forest lights travel 731!",
+        })
+        assert profile.status_code == 201, profile.text
+        profile_id = profile.json()["id"]
+        rating = client.patch(f"/api/v1/admin/movies/{candidate_id}/metadata", headers=origin,
+            json={"content_rating": "teen"})
+        assert rating.status_code == 422
+        rating = client.patch(f"/api/v1/admin/movies/{candidate_id}/metadata", headers=origin,
+            json={"content_rating": "teen", "review_reference": "Editorial review against the full episode."})
+        assert rating.status_code == 200, rating.text
+        assert client.get(f"/api/v1/movies/{candidate_id}?profile_id={profile_id}").status_code == 404
+        assert client.get(f"/api/v1/movies?profile_id={profile_id}").json() == []
+        assert client.get(f"/api/v1/series/{series_id}/seasons/{season_id}/episodes?profile_id={profile_id}").json() == []
+        rating = client.patch(f"/api/v1/admin/movies/{candidate_id}/metadata", headers=origin,
+            json={"content_rating": "all", "review_reference": "Editorial review confirms this is all ages."})
+        assert rating.status_code == 200
+        assert client.get(f"/api/v1/movies/{candidate_id}?profile_id={profile_id}").status_code == 200
+        assert client.get(f"/api/v1/series/{series_id}/seasons/{season_id}/episodes?profile_id={profile_id}").json()
+
+        disabled = client.patch(
+            f"/api/v1/admin/series/{series_id}", headers=origin, json={**data, "enabled": False}
+        )
+        assert disabled.status_code == 200
+        assert client.get(f"/api/v1/series/{series_id}").status_code == 404
+        assert client.get(f"/api/v1/movies/{candidate_id}").status_code == 404
+        assert client.get(f"/api/v1/episodes/by-movie/{candidate_id}").status_code == 404
     finally:
         app.dependency_overrides.clear()
         client.close()

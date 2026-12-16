@@ -57,9 +57,12 @@ export async function accountRequest<T>(path: string, options: RequestInit = {},
 export const jsonRequest = (method: string, data?: unknown): RequestInit => ({ method, ...(data === undefined ? {} : { body: JSON.stringify(data) }) });
 export const accountKey = ["account"] as const;
 
-type Selection = { accountId: string | null; profileId: string | null; select: (accountId: string, profileId: string) => void; clear: () => void };
+type Selection = { accountId: string | null; profileId: string | null; hydrated: boolean;
+  select: (accountId: string, profileId: string) => void; clear: () => void; markHydrated: () => void };
 export const useProfileSelection = create<Selection>()(persist((set) => ({
-  accountId: null, profileId: null,
+  accountId: null, profileId: null, hydrated: false,
   select: (accountId, profileId) => set({ accountId, profileId }),
   clear: () => set({ accountId: null, profileId: null }),
-}), { name: "cinevora:profile-selection", partialize: ({ accountId, profileId }) => ({ accountId, profileId }) }));
+  markHydrated: () => set({ hydrated: true }),
+}), { name: "cinevora:profile-selection", partialize: ({ accountId, profileId }) => ({ accountId, profileId, hydrated: false }),
+  onRehydrateStorage: () => (state) => state?.markHydrated() }));

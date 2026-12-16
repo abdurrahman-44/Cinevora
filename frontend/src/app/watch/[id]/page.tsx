@@ -4,31 +4,56 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Clapperboard } from "lucide-react";
 import { useParams } from "next/navigation";
 import { VideoPlayer } from "@/components/VideoPlayer";
+import { useAccount } from "@/components/AppProviders";
+import { useProfileSelection } from "@/lib/account";
 
 type Movie = { id: string; title: string; description: string; release_year?: number; genres: string[]; playback_url: string;
-  source_url: string; license_type: string; license_url: string; rights_holder: string; attribution: string };
+  source_url: string; license_type: string; license_url: string; rights_holder: string; attribution: string;
+  language_code: string | null; content_rating: string | null; duration_seconds: number | null;
+  cast: string[]; directors: string[]; kind: "film" | "episode" };
+type EpisodeContext = { series_id: string; series_title: string; season_number: number; season_title: string;
+  number: number; previous_movie_id: string | null; next_movie_id: string | null };
 const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export default function WatchPage() {
   const { id } = useParams<{ id: string }>();
   const [movie, setMovie] = useState<Movie | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [episode, setEpisode] = useState<EpisodeContext | null>(null);
+  const account = useAccount();
+  const hydrated = useProfileSelection((selection) => selection.hydrated);
+  const owner = useProfileSelection((selection) => selection.accountId);
+  const storedProfile = useProfileSelection((selection) => selection.profileId);
+  const profileId = owner === account.data?.id ? storedProfile : null;
 
   useEffect(() => {
+    if (account.isLoading || !hydrated) return;
     const controller = new AbortController();
-    fetch(`${api}/api/v1/movies/${encodeURIComponent(id)}`, { signal: controller.signal })
+    const profile = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : "";
+    fetch(`${api}/api/v1/movies/${encodeURIComponent(id)}${profile}`, { signal: controller.signal, credentials: "include" })
       .then((response) => { if (!response.ok) throw new Error("Movie unavailable"); return response.json() as Promise<Movie>; })
-      .then((data) => { setMovie(data); setState("ready"); })
+      .then(async (data) => {
+        setMovie(data); setState("ready");
+        if (data.kind === "episode") {
+          try {
+            const response = await fetch(`${api}/api/v1/episodes/by-movie/${encodeURIComponent(id)}${profile}`, { signal: controller.signal, credentials: "include" });
+            if (response.ok) setEpisode(await response.json() as EpisodeContext);
+          } catch (error) { if (error instanceof Error && error.name !== "AbortError") setEpisode(null); }
+        } else setEpisode(null);
+      })
       .catch((error: unknown) => { if (error instanceof Error && error.name === "AbortError") return; setState("unavailable"); });
     return () => controller.abort();
-  }, [id]);
+  }, [id, account.isLoading, hydrated, profileId]);
 
   return <main className="watch-page">
-    <header className="watch-header"><a href="/#catalog"><ArrowLeft size={17} /> Back to the collection</a><a className="brand" href="/"><span className="brand-mark"><Clapperboard size={16} /></span>CINEVORA</a></header>
+    <header className="watch-header"><a href={episode ? `/series/${episode.series_id}` : "/#catalog"}><ArrowLeft size={17} /> {episode ? episode.series_title : "Back to the collection"}</a><a className="brand" href="/"><span className="brand-mark"><Clapperboard size={16} /></span>CINEVORA</a></header>
     <section className="watch-content">
       {state === "loading" && <p className="watch-message">Checking the verified source…</p>}
       {state === "unavailable" && <div className="watch-message"><h1>This film isn’t available.</h1><p>It may have been removed from the verified collection.</p></div>}
-      {state === "ready" && movie && <><VideoPlayer movieId={movie.id} title={movie.title} src={movie.playback_url.startsWith("/") ? `${api}${movie.playback_url}` : movie.playback_url} /><p className="movie-meta">{movie.release_year ?? "Independent"} · {movie.genres.join(" / ")}</p><h1>{movie.title}</h1><p className="watch-description">{movie.description}</p>
+      {state === "ready" && movie && <><VideoPlayer movieId={movie.id} title={movie.title} src={movie.playback_url.startsWith("/") ? `${api}${movie.playback_url}` : movie.playback_url} /><p className="movie-meta">{episode ? `${episode.series_title} · Season ${episode.season_number} · Episode ${episode.number}` : `${movie.release_year ?? "Independent"} · ${movie.genres.join(" / ")}`}</p><h1>{movie.title}</h1><p className="watch-description">{movie.description}</p>
+        {movie.duration_seconds && <p className="watch-description">Runtime · {Math.floor(movie.duration_seconds / 60)} minutes{movie.language_code ? ` · ${movie.language_code}` : ""}{movie.content_rating ? ` · ${movie.content_rating}` : ""}</p>}
+        {movie.cast.length > 0 && <p className="watch-description">Cast · {movie.cast.join(", ")}</p>}{movie.directors.length > 0 && <p className="watch-description">Director · {movie.directors.join(", ")}</p>}
+        {episode && <nav className="episode-navigation" aria-label="Episode navigation">{episode.previous_movie_id && <a href={`/watch/${episode.previous_movie_id}`}>← Previous episode</a>}{episode.next_movie_id && <a href={`/watch/${episode.next_movie_id}`}>Next episode →</a>}</nav>}
         <p className="watch-description">{movie.attribution} · <a href={movie.license_url}>{movie.license_type}</a> · <a href={movie.source_url}>Source and credits</a></p></>}
     </section>
   </main>;

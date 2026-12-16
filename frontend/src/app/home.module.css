@@ -70,6 +70,7 @@
 .abstractArt b { position: absolute; width: 125%; height: 45%; left: -12%; bottom: -20%; border-radius: 50% 50% 0 0; background: linear-gradient(130deg, #50405c, #211b30); transform: rotate(5deg); }
 
 .catalog { padding: clamp(64px, 8vw, 120px) var(--gutter); border-top: 1px solid var(--line); background: #0e0f18; }
+.series { padding: clamp(56px, 7vw, 100px) var(--gutter); background: #0a0b12; }
 .sectionHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 38px; }
 .sectionHead h2, .promise h2 { font-size: clamp(34px, 4vw, 62px); line-height: 1.08; font-weight: 550; letter-spacing: -.045em; margin: 12px 0 0; }
 .search { display: flex; align-items: center; gap: 10px; border: 1px solid #ffffff28; border-radius: 999px; padding: 11px 15px; color: #b3a9c5; background: #ffffff06; }
@@ -89,6 +90,10 @@
 .cardLink { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #c4b5fd; }
 .cardCredit { margin: 14px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
 .cardCredit a { text-decoration: underline; }
+.seriesGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px; }
+.seriesCard { border: 1px solid var(--line); border-radius: 15px; background: linear-gradient(145deg, #191825, #11121b); padding: 22px; }
+.seriesIcon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; margin-bottom: 18px; color: #d0c0ff; background: #8b5cf62b; }
+.seriesCard h3 { margin: 8px 0; font-size: 22px; }
 .message { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 210px; padding: 28px; border: 1px solid var(--line); border-radius: 15px; background: #151522; color: var(--muted); text-align: center; }
 .message svg { color: var(--accent); }
 .message h3, .message p { margin: 0; }
@@ -126,6 +131,13 @@
   .promiseIcon { display: none; }
   .footer { gap: 14px; }
 }
+.season { margin-top: 50px; }
+.episodeGrid { display: grid; gap: 13px; }
+.episodeCard { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 15px; padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: #151621; }
+.episodeCard h3 { margin: 0 0 5px; font-size: 17px; }
+.episodeCard .cardDescription { margin: 0 0 4px; }
+.episodeNumber { color: #bb9bff; font: 700 22px Consolas, monospace; }
+@media (max-width: 520px) { .episodeCard { grid-template-columns: 28px 1fr; gap: 10px; } .episodeCard .primary { grid-column: 2; justify-self: start; } }
 @media (prefers-reduced-motion: reduce) {
   .primary, .card, .cardImage img { transition: none; }
   .primary:hover, .card:hover, .card:hover img { transform: none; }
