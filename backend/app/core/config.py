@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    ollama_url: str = "http://localhost:11434"
+    ollama_model: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

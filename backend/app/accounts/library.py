@@ -49,6 +49,9 @@ def _movie_public(movie: Movie) -> LibraryMoviePublic:
         duration_seconds=movie.duration_seconds,
         kind=movie.kind,
         poster_url=movie.poster_url,
+        license_type=movie.license_type,
+        license_url=movie.license_url,
+        attribution=movie.attribution,
     )
 
 

@@ -6,7 +6,7 @@ Cinevora is a free-to-watch streaming platform focused on rights-cleared media, 
 
 ## Current status
 
-The repository contains a responsive verified-only catalog, normalized film metadata, server-backed search and discovery, series and episode browsing, profile-scoped age filters, FastAPI APIs, Alembic evidence tables, Blender and Wikimedia Commons intake, direct and restricted HLS verification, local MP4 delivery, and an HTML5/HLS.js player. Accounts, rotating sessions, viewer profiles, watchlists, and cross-device playback progress are available; guest progress is browser-local. See [profile library](docs/profile-library.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) for details and remaining work.
+The repository contains a responsive verified-only catalog, normalized film metadata, server-backed search and discovery, series and episode browsing, profile-scoped age filters, FastAPI APIs, Alembic evidence tables, Blender and Wikimedia Commons intake, direct and restricted HLS verification, local MP4 delivery, and an HTML5/HLS.js player. Accounts, rotating sessions, viewer profiles, watchlists, cross-device playback progress, ratings, recommendations, and a conversational movie finder are available. Guest progress is browser-local. See [profile library](docs/profile-library.md), [recommendations](docs/recommendations.md), and [PROJECT_STATUS.md](PROJECT_STATUS.md) for details and remaining work.
 
 ## Intended architecture
 

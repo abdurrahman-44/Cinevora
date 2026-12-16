@@ -14,6 +14,9 @@ class LibraryMoviePublic(BaseModel):
     duration_seconds: float | None
     kind: str
     poster_url: str | None
+    license_type: str
+    license_url: str
+    attribution: str
 
 
 class LibrarySeriesPublic(BaseModel):

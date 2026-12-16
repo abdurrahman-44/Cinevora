@@ -13,6 +13,8 @@ from app.catalog.series_routes import admin as catalog_admin_router
 from app.catalog.series_routes import episodes as episodes_router
 from app.catalog.series_routes import public as series_router
 from app.core.config import get_settings
+from app.discovery.routes import private as ratings_router
+from app.discovery.routes import public as discovery_router
 from app.media.routes import router as media_router
 
 settings = get_settings()
@@ -35,6 +37,8 @@ app.include_router(media_router, prefix="/api/v1")
 app.include_router(accounts_router, prefix="/api/v1")
 app.include_router(profiles_router, prefix="/api/v1")
 app.include_router(library_router, prefix="/api/v1")
+app.include_router(discovery_router, prefix="/api/v1")
+app.include_router(ratings_router, prefix="/api/v1")
 
 
 @app.exception_handler(RequestValidationError)

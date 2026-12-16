@@ -8,7 +8,8 @@ import styles from "./profile-library.module.css";
 
 type Movie = { id: string; title: string; description: string; release_year: number | null;
   genres: string[]; language_code: string | null; duration_seconds?: number | null;
-  kind: "film" | "episode" | "series"; poster_url: string | null };
+  kind: "film" | "episode" | "series"; poster_url: string | null;
+  license_type?: string; license_url?: string; attribution?: string };
 type WatchlistData = { items: { movie: Movie | null; series: Movie | null; added_at: string }[]; total: number };
 type ProgressData = { items: { movie: Movie; movie_id: string; current_time: number;
   duration: number; completed: boolean; last_watched_at: string }[]; total: number };
@@ -117,6 +118,7 @@ export function ProfileLibrary({ mode }: { mode: "watchlist" | "history" }) {
               <p className={styles.meta}>{movie.release_year ?? "Independent"} · {movie.kind === "episode" ? "Episode" : movie.kind === "series" ? "Series" : movie.genres.slice(0, 2).join(" / ")}</p>
               <h2><a href={href}>{movie.title}</a></h2>
               <p className={styles.description}>{movie.description}</p>
+              {movie.attribution && movie.license_url && <p className={styles.runtime}>{movie.attribution} · <a href={movie.license_url}>{movie.license_type}</a></p>}
               {progress && <><div className={styles.progressTrack} role="progressbar" aria-label={`${percent}% watched`} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /></div>
                 <p className={styles.runtime}>{progress.completed ? "Completed" : `${timeLabel(progress.current_time)} watched · ${timeLabel(Math.max(0, progress.duration - progress.current_time))} left`}</p></>}
               <div className={styles.actions}><a className={styles.action} href={href}>{movie.kind === "series" ? "View series" : progress && !progress.completed ? "Resume" : "Watch"}</a>

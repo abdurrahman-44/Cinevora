@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.accounts.models import Permission, Role
+from app.accounts.models import Permission, PlaybackProgress, Role, ViewerProfile
 from app.catalog.models import (
     Genre,
     Language,
@@ -440,6 +440,101 @@ def test_profile_watchlist_and_cross_device_progress_are_private_and_gated() -> 
         })
         assert other.status_code == 201
         assert client.get(watchlist).status_code == 404
+    finally:
+        app.dependency_overrides.clear()
+        client.close()
+
+
+def test_recommendations_finder_ratings_and_surprise_use_verified_activity(monkeypatch) -> None:
+    client, factory = client_with_test_db()
+    origin = {"Origin": "http://localhost:3000"}
+    try:
+        registered = client.post("/api/v1/auth/register", headers=origin, json={
+            "email": "discovery-viewer@example.com", "password": "Forest lights travel 731!",
+            "display_name": "Viewer",
+        })
+        assert registered.status_code == 201
+        profile = client.post("/api/v1/profiles", headers=origin, json={
+            "display_name": "Tamil viewer", "languages": ["Tamil"], "genres": ["Animation"],
+            "age_limit": "all", "account_password": "Forest lights travel 731!",
+        })
+        assert profile.status_code == 201, profile.text
+        profile_id = profile.json()["id"]
+        animation = Genre(key="animation", name="Animation")
+        english = make_movie("English animation", VerificationStatus.VERIFIED)
+        english.language_code, english.content_rating, english.duration_seconds = "en", "all", 900
+        english.normalized_genres = [animation]
+        tamil = make_movie("Tamil animation", VerificationStatus.VERIFIED)
+        tamil.language_code, tamil.content_rating, tamil.duration_seconds = "ta", "all", 1200
+        tamil.normalized_genres = [animation]
+        pending = make_movie("Hidden animation", VerificationStatus.PENDING_REVIEW)
+        with factory() as session:
+            add_movie(session, english)
+            add_movie(session, tamil)
+            add_movie(session, pending)
+            session.commit()
+            english_id, tamil_id, pending_id = english.id, tamil.id, pending.id
+
+        rec = client.get("/api/v1/discovery/recommendations", params={"profile_id": profile_id})
+        assert rec.status_code == 200, rec.text
+        assert rec.json()["items"][0]["id"] == tamil_id
+        assert "Matches a preferred language" in rec.json()["items"][0]["reasons"]
+        assert pending_id not in {item["id"] for item in rec.json()["items"]}
+        assert client.put(f"/api/v1/profiles/{profile_id}/ratings/{english_id}", headers=origin,
+                          json={"rating": 6}).status_code == 422
+        rating = client.put(f"/api/v1/profiles/{profile_id}/ratings/{english_id}", headers=origin,
+                            json={"rating": 5})
+        assert rating.status_code == 200, rating.text
+        assert rating.json() == {"average": 5.0, "count": 1, "yours": 5}
+        assert client.get(f"/api/v1/discovery/ratings/{english_id}").json()["yours"] is None
+        assert client.put(f"/api/v1/profiles/{profile_id}/ratings/{pending_id}", headers=origin,
+                          json={"rating": 5}).status_code == 404
+
+        found = client.post("/api/v1/discovery/finder", headers=origin, json={
+            "query": "Find an animated movie in Tamil under 30 minutes", "profile_id": profile_id,
+        })
+        assert found.status_code == 200, found.text
+        assert found.json()["mode"] == "rules"
+        assert [item["id"] for item in found.json()["items"]] == [tamil_id]
+        assert found.json()["intent"]["max_runtime_minutes"] == 30
+
+        watched = client.put(f"/api/v1/profiles/{profile_id}/progress/{tamil_id}", headers=origin,
+                             json={"current_time": 1200, "duration": 1200, "completed": True})
+        assert watched.status_code == 200
+        rec = client.get("/api/v1/discovery/recommendations", params={"profile_id": profile_id}).json()
+        assert tamil_id not in {item["id"] for item in rec["items"]}
+        surprise = client.post("/api/v1/discovery/surprise", headers=origin, json={
+            "profile_id": profile_id, "genre": "Animation", "language_code": "ta", "exclude_watched": True,
+        })
+        assert surprise.json()["item"] is None
+        rails = client.get("/api/v1/discovery/rails", params={"profile_id": profile_id}).json()["rails"]
+        assert next(rail for rail in rails if rail["key"] == "trending")["items"][0]["id"] == tamil_id
+        assert next(rail for rail in rails if rail["key"] == "top-rated")["items"][0]["id"] == english_id
+        assert client.delete(f"/api/v1/profiles/{profile_id}/ratings/{english_id}", headers=origin).json()["count"] == 0
+
+        from app.discovery import engine, finder
+        from app.discovery.schemas import FinderIntent
+
+        with factory() as session:
+            for index in range(5):
+                viewer = ViewerProfile(user_id=registered.json()["id"], display_name=f"Test {index}")
+                session.add(viewer)
+                session.flush()
+                session.add(PlaybackProgress(profile_id=viewer.id, movie_id=english_id,
+                                           current_time=10, duration=900))
+                if index < 3:
+                    session.add(PlaybackProgress(profile_id=viewer.id, movie_id=tamil_id,
+                                               current_time=10, duration=1200))
+            session.commit()
+            viewer = session.get(ViewerProfile, profile_id)
+            catalog = engine.snapshot(session, viewer)
+            assert catalog.collaborative[english_id] == (3, "Tamil animation")
+            monkeypatch.setattr(finder, "ollama_intent", lambda _queries: FinderIntent(language_code="en"))
+            intent, mode = finder.interpret(["Find an animated movie in Tamil"], catalog, use_model=True)
+            assert mode == "ollama" and intent.language_code == "ta" and intent.genres == ["Animation"]
+            monkeypatch.setattr(finder, "ollama_intent", lambda _queries: None)
+            intent, mode = finder.interpret(["Science fiction under 30 minutes", "shorter"], catalog, use_model=True)
+            assert mode == "rules" and intent.max_runtime_minutes == 15
     finally:
         app.dependency_overrides.clear()
         client.close()

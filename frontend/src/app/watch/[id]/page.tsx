@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Clapperboard } from "lucide-react";
 import { useParams } from "next/navigation";
 import { VideoPlayer } from "@/components/VideoPlayer";
+import { RatingControl, SimilarTitles } from "@/components/DiscoveryFeatures";
 import { useAccount } from "@/components/AppProviders";
 import { accountRequest, jsonRequest, useProfileSelection } from "@/lib/account";
 
@@ -110,6 +111,7 @@ export default function WatchPage() {
         {countdown !== null && episode?.next_movie_id && <div className="watch-library" role="status"><span>Next episode in {countdown}s</span>
           <button className="library-action" type="button" onClick={() => setCountdown(null)}>Cancel autoplay</button></div>}
         <p className="watch-description">{movie.attribution} · <a href={movie.license_url}>{movie.license_type}</a> · <a href={movie.source_url}>Source and credits</a></p></>}
+      {state === "ready" && movie && <><RatingControl key={`${movie.id}:${profileId}`} movieId={movie.id} /><SimilarTitles movieId={movie.id} /></>}
     </section>
   </main>;
 }

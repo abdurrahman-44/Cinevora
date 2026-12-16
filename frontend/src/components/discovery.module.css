@@ -1,0 +1,52 @@
+.homeRails { padding: 50px 8.2% 65px; background: #0c0d14; border-top: 1px solid #ffffff12; }
+.tools, .toolActions { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.tools h2, .rail h2 { margin: 0; letter-spacing: -.045em; }
+.tools h2 { font-size: clamp(28px, 4vw, 48px); }
+.kicker, .meta { color: #bca8ff; font: 600 11px/1.5 Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.kicker { margin: 0 0 8px; }
+.outline, .action, .stars button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #a78bfa60; border-radius: 999px; padding: 10px 16px; color: #d7caff; background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
+.action { background: #f5f0ff; color: #171222; border: 0; font-weight: 700; }
+.outline:disabled, .action:disabled, .stars button:disabled { opacity: .5; cursor: not-allowed; }
+.rail { margin-top: 45px; }
+.rail h2 { font-size: clamp(24px, 3vw, 34px); margin-bottom: 17px; }
+.railItems { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 280px); gap: 15px; overflow-x: auto; padding: 2px 2px 12px; scroll-snap-type: x proximity; }
+.card { border: 1px solid #ffffff1c; border-radius: 14px; background: #151521; overflow: hidden; scroll-snap-align: start; }
+.poster { display: block; aspect-ratio: 16 / 9; background: #0c0c14; }
+.poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cardBody { padding: 14px 16px; }
+.meta { font-size: 10px; margin: 0; }
+.card h3 { font-size: 19px; margin: 7px 0; }
+.reason, .credit { color: #aaa5b6; font-size: 12px; line-height: 1.5; margin: 6px 0; }
+.credit { font-size: 10px; overflow-wrap: anywhere; }
+.credit a, .link { color: #c8b8ff; text-decoration: underline; }
+.surprise { position: relative; }
+.panel, .rating { background: #151521; border: 1px solid #ffffff20; border-radius: 15px; padding: 20px; }
+.panel { margin-top: 12px; width: min(440px, 85vw); }
+.panel h3, .rating h2 { margin: 0; }
+.panel p, .rating p { color: #b0acbb; font-size: 14px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; margin: 15px 0; }
+.fields label { display: grid; gap: 5px; font-size: 12px; color: #c9c3d3; }
+.fields select, .fields input, .query input { min-width: 0; width: 100%; padding: 10px; color: #f4f0fb; background: #0a0b13; border: 1px solid #ffffff30; border-radius: 9px; font: inherit; }
+.check { display: flex; gap: 8px; align-items: center; color: #c9c3d3; font-size: 13px; margin: 12px 0; }
+.result { margin-top: 15px; }
+.rating { margin: 25px 0; }
+.rating h2 { font-size: 22px; }
+.stars { display: flex; gap: 7px; flex-wrap: wrap; }
+.stars button { padding: 8px 12px; }
+.stars button[aria-pressed="true"] { background: #8b5cf655; color: white; }
+.error { color: #ffb4b4 !important; }
+.page { min-height: 100vh; background: radial-gradient(ellipse at 70% 0, #211833, transparent 42%), #08090f; color: #f7f5fb; }
+.header { min-height: 72px; padding: 0 clamp(20px, 7vw, 100px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff18; gap: 15px; }
+.header a { color: #d0c2ff; font-size: 14px; }
+.content { width: min(1000px, calc(100% - 40px)); margin: 0 auto; padding: clamp(45px, 8vw, 95px) 0 80px; }
+.content h1 { font-size: clamp(40px, 6vw, 70px); letter-spacing: -.06em; line-height: 1; margin: 8px 0 20px; }
+.intro, .message { color: #aaa6b5; line-height: 1.7; }
+.conversation { display: grid; gap: 18px; margin: 32px 0; }
+.turn { background: #151521; border: 1px solid #ffffff1a; border-radius: 15px; padding: 18px; }
+.question { color: #e3d9ff; margin: 0 0 12px; font-weight: 600; }
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+.query { display: flex; gap: 10px; align-items: center; }
+.query input { flex: 1; }
+.examples { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+.page :focus-visible, .homeRails :focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
+@media (max-width: 600px) { .homeRails { padding: 35px 6%; }.railItems { grid-auto-columns: minmax(220px, 75vw); }.query { flex-wrap: wrap; } }

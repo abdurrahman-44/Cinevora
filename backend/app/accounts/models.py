@@ -174,6 +174,25 @@ class PlaybackProgress(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
+class MovieRating(Base):
+    __tablename__ = "movie_ratings"
+    __table_args__ = (
+        UniqueConstraint("profile_id", "movie_id", name="uq_rating_profile_movie"),
+        CheckConstraint("rating >= 1 AND rating <= 5", name="ck_rating_range"),
+        Index("ix_ratings_movie", "movie_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    profile_id: Mapped[str] = mapped_column(
+        ForeignKey("viewer_profiles.id", ondelete="CASCADE"), nullable=False
+    )
+    movie_id: Mapped[str] = mapped_column(
+        ForeignKey("movies.id", ondelete="CASCADE"), nullable=False
+    )
+    rating: Mapped[int] = mapped_column(nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
 class AuthAttempt(Base):
     __tablename__ = "auth_attempts"
     __table_args__ = (

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add profile ratings, explainable recommendations, aggregate co-watching, discovery collections, similar titles, a surprise picker, and a conversational movie finder with an optional Ollama parser. Add migration `20261216_10`.
+
 - Add profile film, episode, and series watchlists, viewing history, cross-device resume, mark watched, season progress, and next-episode autoplay with publication and age checks. Add `/my-list`, `/history`, and migrations `20261216_08` and `20261216_09`.
 
 - Add server-backed search and discovery across verified films and enabled series, including indexed filters, PostgreSQL full-text search, profile-scoped suggestions, pagination, recent searches, and aggregate popular title/genre topics. Add the responsive `/discover` page and migration `20261216_07`. Backend: 49 passed; full Playwright suite: 8 passed; local browser/API integration: 1 passed; TypeScript, Ruff, SQLite migration check, and production build passed.

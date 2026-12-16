@@ -21,9 +21,11 @@ test("syncs a saved title and resume point between independent browser sessions"
   const movieId = movie!.id;
   const profileId = profiles[0].id;
 
-  await page.goto(`/watch/${movieId}`);
+  await page.goto(`/watch/${movieId}`, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Add to My List" }).click();
   await expect(page.getByRole("button", { name: "Remove from My List" })).toBeVisible();
+  await page.getByRole("button", { name: "Rate 5 out of 5" }).click();
+  await expect(page.getByRole("button", { name: "Rate 5 out of 5" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Playback ready", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect.poll(() => page.getByTestId("video-player").evaluate((video) => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(2.5);
@@ -47,6 +49,7 @@ test("syncs a saved title and resume point between independent browser sessions"
     await second.goto("/history");
     await expect(second.getByRole("heading", { name: "Big Buck Bunny" })).toBeVisible();
     await second.getByRole("link", { name: "Resume", exact: true }).click();
+    await expect(second.getByRole("button", { name: "Rate 5 out of 5" })).toHaveAttribute("aria-pressed", "true");
     await expect(second.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
     await second.getByRole("button", { name: "Resume", exact: true }).click();
     await expect.poll(() => second.getByTestId("video-player").evaluate((video) => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(2);

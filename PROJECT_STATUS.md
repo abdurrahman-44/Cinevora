@@ -163,6 +163,15 @@ Updated: 2026-12-16
 - [x] The optimized frontend production build passed.
 - [ ] PostgreSQL behavior remains unverified until a PostgreSQL service is available.
 
+## Roadmap Phase 13 — Recommendations and movie finder
+
+- [x] Add profile ratings, explainable recommendations, similarity, real activity based rails, and a finder that translates requests into catalog filters. Collaborative signals require at least five viewers and three co-watchers.
+- [x] Add optional local Ollama structured parsing with bounded requests, validation, and a deterministic fallback. No live Ollama service was available for integration testing.
+- [x] Add the finder, home rails, surprise selection, and rating controls; preserve license attribution on library cards.
+- [x] Backend: **51 passed** with FFprobe configured; Ruff and TypeScript passed. Full Playwright suite: **11 passed**. Separate real two-session playback, rating and library synchronization: **1 passed** after fixing the navigation wait.
+- [x] SQLite upgrade through `20261216_10` and Alembic schema check passed.
+- [x] Optimized frontend production build passed.
+
 ## Verified media
 
 - Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.
@@ -173,4 +182,4 @@ Updated: 2026-12-16
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; local API data remains SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Recommendations, operator dashboard, creator workflows, watch parties, PWA, and deployment validation remain to be implemented.
+- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Operator dashboard, creator workflows, watch parties, PWA, and deployment validation remain to be implemented.

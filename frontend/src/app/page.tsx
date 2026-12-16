@@ -7,6 +7,7 @@ import styles from "./home.module.css";
 import { SeriesRail } from "@/components/SeriesRail";
 import { useAccount } from "@/components/AppProviders";
 import { useProfileSelection } from "@/lib/account";
+import { DiscoveryRails } from "@/components/DiscoveryFeatures";
 
 type Movie = {
   id: string; title: string; description: string; release_year: number | null; genres: string[];
@@ -93,6 +94,7 @@ export default function Home() {
       <AccountLink className={styles.browse} />
     </header>
     <FeaturedFilm movie={movies[0]} />
+    <DiscoveryRails />
     <section className={styles.catalog} id="catalog" aria-labelledby="catalog-title">
       <div className={styles.sectionHead}>
         <div><p className={styles.eyebrow}>The collection</p><h2 id="catalog-title">Find your next <em>favourite.</em></h2></div>
