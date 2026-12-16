@@ -1,18 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { accountRequest, jsonRequest } from "@/lib/account";
 import { isHlsSource, useHlsPlayback } from "./useHlsPlayback";
 import styles from "./VideoPlayer.module.css";
 
 type Progress = { currentTime: number; completed: boolean };
+type RemoteProgress = { current_time: number; duration: number; completed: boolean };
 
 type VideoPlayerProps = {
   movieId: string;
   title: string;
   src: string;
+  profileId?: string | null;
+  onComplete?: () => void;
+  autoPlay?: boolean;
 };
 
-const progressKey = (movieId: string) => `cinevora:playback:${movieId}`;
+const progressKey = (movieId: string, profileId?: string | null) =>
+  profileId ? `cinevora:playback:${profileId}:${movieId}` : `cinevora:playback:${movieId}`;
 
 function formatTime(seconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(seconds));
@@ -24,9 +30,12 @@ function formatTime(seconds: number): string {
     : `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
-export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
+export function VideoPlayer({ movieId, title, src, profileId = null, onComplete, autoPlay = false }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastSavedAt = useRef(0);
+  const lastRemoteSavedAt = useRef(0);
+  const markedComplete = useRef(false);
+  const autoPlayed = useRef(false);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [resumeAt, setResumeAt] = useState(0);
@@ -36,18 +45,34 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [pictureInPicture, setPictureInPicture] = useState(false);
+  const [watched, setWatched] = useState(false);
+  const [marking, setMarking] = useState(false);
+  const [markError, setMarkError] = useState("");
   const onFatal = useCallback(() => setError(true), []);
   const hls = useHlsPlayback(videoRef, src, retry, onFatal);
 
-  const saveProgress = useCallback((video: HTMLVideoElement, completed = false) => {
-    if (!Number.isFinite(video.currentTime) || video.currentTime < 0) return;
-    const progress: Progress = { currentTime: video.currentTime, completed };
+  const saveProgress = useCallback(async (video: HTMLVideoElement, completed = false, flush = false) => {
+    if (!Number.isFinite(video.currentTime) || video.currentTime < 0) return false;
+    const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : undefined;
+    const currentTime = completed && duration ? duration : video.currentTime;
+    const progress: Progress = { currentTime, completed };
     try {
-      window.localStorage.setItem(progressKey(movieId), JSON.stringify(progress));
+      window.localStorage.setItem(progressKey(movieId, profileId), JSON.stringify(progress));
     } catch {
       // Playback remains available when browser storage is disabled or full.
     }
-  }, [movieId]);
+    if (!profileId) return true;
+    const now = Date.now();
+    if (!flush && now - lastRemoteSavedAt.current < 15_000) return true;
+    lastRemoteSavedAt.current = now;
+    try {
+      await accountRequest(`/profiles/${encodeURIComponent(profileId)}/progress/${encodeURIComponent(movieId)}`,
+        { ...jsonRequest("PUT", { current_time: currentTime, duration, completed, flush }), keepalive: flush });
+      return true;
+    } catch {
+      return false; // Keep the local copy while the profile API is unavailable.
+    }
+  }, [movieId, profileId]);
 
   const syncMetadata = useCallback(() => {
     const video = videoRef.current;
@@ -69,33 +94,62 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
     setDuration(0);
     setCurrentTime(0);
     setResumeAt(0);
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(progressKey(movieId));
-    } catch {
-      // Continue with an empty progress state when browser storage is unavailable.
-    }
-    if (stored) {
+    setWatched(false);
+    setMarkError("");
+    markedComplete.current = false;
+    autoPlayed.current = false;
+    lastSavedAt.current = 0;
+    lastRemoteSavedAt.current = 0;
+    const controller = new AbortController();
+    const readLocal = (): Partial<Progress> | null => {
       try {
-        const progress = JSON.parse(stored) as Partial<Progress>;
-        if (progress.completed !== true && Number.isFinite(progress.currentTime) && (progress.currentTime ?? 0) > 2) {
-          setResumeAt(progress.currentTime ?? 0);
-        }
+        const stored = window.localStorage.getItem(progressKey(movieId, profileId));
+        return stored ? JSON.parse(stored) as Partial<Progress> : null;
       } catch {
+        return null;
+      }
+    };
+    const load = async () => {
+      let progress = readLocal();
+      if (profileId) {
         try {
-          window.localStorage.removeItem(progressKey(movieId));
+          const remote = await accountRequest<RemoteProgress | null>(
+            `/profiles/${encodeURIComponent(profileId)}/progress/${encodeURIComponent(movieId)}`,
+            { signal: controller.signal },
+          );
+          progress = remote ? { currentTime: remote.current_time, completed: remote.completed } : null;
+          if (!remote) {
+            try { window.localStorage.removeItem(progressKey(movieId, profileId)); } catch { /* optional storage */ }
+          }
         } catch {
-          // Ignore unavailable browser storage.
+          // Keep local progress available when the profile API cannot be reached.
         }
       }
-    }
-    setProgressLoaded(true);
-  }, [movieId, src, retry]);
+      if (controller.signal.aborted) return;
+      markedComplete.current = progress?.completed === true;
+      setWatched(markedComplete.current);
+      if (progress && progress.completed !== true && Number.isFinite(progress.currentTime) && (progress.currentTime ?? 0) > 2) {
+        setResumeAt(progress.currentTime ?? 0);
+      }
+      setProgressLoaded(true);
+    };
+    void load();
+    return () => controller.abort();
+  }, [movieId, src, retry, profileId]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (progressLoaded && video && video.readyState >= HTMLMediaElement.HAVE_METADATA) syncMetadata();
   }, [retry, src, syncMetadata, progressLoaded]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!autoPlay || !progressLoaded || !duration || !video || autoPlayed.current) return;
+    autoPlayed.current = true;
+    if (resumeAt > 2 && resumeAt < video.duration - 5) video.currentTime = resumeAt;
+    setResumeAt(0);
+    void video.play().catch(() => { /* Browser autoplay policy may require a click. */ });
+  }, [autoPlay, duration, progressLoaded, resumeAt]);
 
   useEffect(() => {
     setPictureInPicture(document.pictureInPictureEnabled);
@@ -112,12 +166,24 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
     const video = videoRef.current;
     if (!video) return;
     setCurrentTime(video.currentTime);
+    if (!progressLoaded) return;
     const now = Date.now();
     if (now - lastSavedAt.current >= 10_000) {
-      saveProgress(video);
+      void saveProgress(video, markedComplete.current);
       lastSavedAt.current = now;
     }
   };
+
+  useEffect(() => {
+    if (!profileId) return;
+    const flush = () => {
+      if (document.visibilityState === "hidden" && videoRef.current && progressLoaded) {
+        void saveProgress(videoRef.current, markedComplete.current, true);
+      }
+    };
+    document.addEventListener("visibilitychange", flush);
+    return () => document.removeEventListener("visibilitychange", flush);
+  }, [profileId, progressLoaded, saveProgress]);
 
   const togglePlayback = async () => {
     const video = videoRef.current;
@@ -152,6 +218,18 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
     setResumeAt(0);
   };
 
+  const markAsWatched = async () => {
+    const video = videoRef.current;
+    if (!video || !profileId) return;
+    setMarking(true); setMarkError("");
+    markedComplete.current = true;
+    video.pause();
+    const saved = await saveProgress(video, true, true);
+    setMarking(false);
+    if (saved) { setWatched(true); setResumeAt(0); }
+    else { markedComplete.current = false; setMarkError("Could not mark this title as watched. Try again."); }
+  };
+
   return (
     <div className={styles.shell} data-testid="video-player-shell">
       <video
@@ -166,16 +244,23 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
         data-testid="video-player"
         onLoadedMetadata={() => { if (progressLoaded) syncMetadata(); }}
         onTimeUpdate={onTimeUpdate}
-        onPlay={() => setIsPlaying(true)}
+        onPlay={() => {
+          setIsPlaying(true);
+          if (markedComplete.current && videoRef.current) {
+            markedComplete.current = false; setWatched(false); videoRef.current.currentTime = 0;
+          }
+        }}
         onPlaying={() => setIsPlaying(true)}
         onPause={() => {
           setIsPlaying(false);
-          if (videoRef.current) saveProgress(videoRef.current);
+          if (videoRef.current && progressLoaded) void saveProgress(videoRef.current, markedComplete.current, true);
         }}
         onEnded={() => {
           setIsPlaying(false);
-          if (videoRef.current) saveProgress(videoRef.current, true);
+          markedComplete.current = true; setWatched(true);
+          if (videoRef.current && progressLoaded) void saveProgress(videoRef.current, true, true);
           setResumeAt(0);
+          onComplete?.();
         }}
         onError={() => setError(true)}
       />
@@ -195,6 +280,9 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
           </select>
         </label>
         {pictureInPicture && <button type="button" onClick={togglePictureInPicture}>Picture in picture</button>}
+        {profileId && <button type="button" onClick={() => void markAsWatched()} disabled={!duration || !progressLoaded || marking || watched}>
+          {watched ? "Marked as watched" : marking ? "Saving…" : "Mark as watched"}
+        </button>}
         {hls.levels.length > 0 && <label className={styles.speed}>Quality
           <select aria-label="Stream quality" value={hls.level} onChange={(event) => hls.selectLevel(Number(event.target.value))}>
             <option value={-1}>Auto</option>
@@ -230,6 +318,7 @@ export function VideoPlayer({ movieId, title, src }: VideoPlayerProps) {
         <span>{duration > 0 ? `${formatTime(duration)} total` : "Loading media metadata…"}</span>
         <span>{duration > 0 ? "Playback ready" : "Checking source"}</span>
       </div>
+      {markError && <p className={styles.error} role="alert">{markError}</p>}
       {resumeAt > 2 && duration > resumeAt + 5 && !error && (
         <div className={styles.resume}>
           <span>Continue from {formatTime(resumeAt)}?</span>

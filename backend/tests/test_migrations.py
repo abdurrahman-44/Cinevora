@@ -21,6 +21,7 @@ def test_migrations_create_catalog_and_evidence_schema(tmp_path: Path) -> None:
     engine = create_engine(f"sqlite:///{database_path.as_posix()}")
     inspector = inspect(engine)
     assert "movies" in inspector.get_table_names()
+    assert {"watchlist_entries", "series_watchlist_entries", "playback_progress"}.issubset(inspector.get_table_names())
     assert {"rights_reviews", "source_verifications", "playback_verifications"}.issubset(
         inspector.get_table_names()
     )

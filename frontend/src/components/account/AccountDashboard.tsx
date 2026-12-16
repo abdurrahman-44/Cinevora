@@ -17,6 +17,7 @@ export function AccountDashboard({ account }: { account: Account }) {
 
   function signedOut() {
     clear(); client.removeQueries({ queryKey: ["profiles"] }); client.removeQueries({ queryKey: ["sessions"] });
+    client.removeQueries({ queryKey: ["profile-library"] });
     client.setQueryData(accountKey, null);
   }
   async function action(path: string, method: string, body?: unknown, signOut = false) {
@@ -31,6 +32,9 @@ export function AccountDashboard({ account }: { account: Account }) {
       <button className={styles.textButton} onClick={() => void action("/auth/logout", "POST", undefined, true)}>Sign out</button></div>
       <p className={styles.muted}>Account role: {account.role.replaceAll("_", " ")}</p></div>
     <ProfileManager account={account} />
+    <section className={styles.section}><p className={styles.kicker}>Viewing space</p><h2>Profile library</h2>
+      <div className={styles.row}><a className={styles.textButton} href="/my-list">My List</a><a className={styles.textButton} href="/history">Watch history</a></div>
+    </section>
     <section className={styles.section}><p className={styles.kicker}>Security</p><h2>Devices and sessions</h2>
       {sessions.isLoading && <p role="status">Loading sessions…</p>}
       {sessions.isError && <p role="alert" className={styles.error}>{errorMessage(sessions.error)}</p>}

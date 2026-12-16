@@ -1,7 +1,17 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, String
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -105,6 +115,63 @@ class ProfileUnlock(Base):
         ForeignKey("viewer_profiles.id", ondelete="CASCADE"), primary_key=True
     )
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class WatchlistEntry(Base):
+    __tablename__ = "watchlist_entries"
+    __table_args__ = (
+        UniqueConstraint("profile_id", "movie_id", name="uq_watchlist_profile_movie"),
+        Index("ix_watchlist_profile_added", "profile_id", "added_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    profile_id: Mapped[str] = mapped_column(
+        ForeignKey("viewer_profiles.id", ondelete="CASCADE"), nullable=False
+    )
+    movie_id: Mapped[str] = mapped_column(
+        ForeignKey("movies.id", ondelete="CASCADE"), nullable=False
+    )
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class SeriesWatchlistEntry(Base):
+    __tablename__ = "series_watchlist_entries"
+    __table_args__ = (
+        UniqueConstraint("profile_id", "series_id", name="uq_watchlist_profile_series"),
+        Index("ix_series_watchlist_profile_added", "profile_id", "added_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    profile_id: Mapped[str] = mapped_column(
+        ForeignKey("viewer_profiles.id", ondelete="CASCADE"), nullable=False
+    )
+    series_id: Mapped[str] = mapped_column(
+        ForeignKey("series.id", ondelete="CASCADE"), nullable=False
+    )
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class PlaybackProgress(Base):
+    __tablename__ = "playback_progress"
+    __table_args__ = (
+        UniqueConstraint("profile_id", "movie_id", name="uq_progress_profile_movie"),
+        CheckConstraint("current_time >= 0", name="ck_progress_nonnegative_current_time"),
+        CheckConstraint("duration >= 0", name="ck_progress_nonnegative_duration"),
+        Index("ix_progress_profile_watched", "profile_id", "last_watched_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    profile_id: Mapped[str] = mapped_column(
+        ForeignKey("viewer_profiles.id", ondelete="CASCADE"), nullable=False
+    )
+    movie_id: Mapped[str] = mapped_column(
+        ForeignKey("movies.id", ondelete="CASCADE"), nullable=False
+    )
+    current_time: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    duration: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_watched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
 class AuthAttempt(Base):

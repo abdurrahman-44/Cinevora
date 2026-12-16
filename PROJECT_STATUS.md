@@ -79,7 +79,7 @@ Updated: 2026-12-16
 - [x] Add Playwright 1.66.0 end-to-end tests; **2 passed** for decoded frames, playback advancement, pause/resume, seeking, skip controls, speed, and resume after reload.
 - [x] Frontend TypeScript check and production build pass.
 - [x] Phase 8 adds adaptive HLS playback and manifest controls.
-- [ ] Playback progress is browser-local; authenticated database persistence and cross-device synchronization remain unimplemented.
+- [x] At this stage progress was browser-local. Roadmap Phase 12 adds authenticated persistence and cross-device synchronization.
 - [x] Phase 10 verifies an authorized Blender film through Cinevora. The separate Commons candidate remains unpublished because its distant seek failed.
 
 ## Phase 8 — Adaptive HLS player
@@ -150,6 +150,19 @@ Updated: 2026-12-16
 - [x] Optimized production build passed, including the static `/discover` route.
 - [ ] PostgreSQL full-text query/index use cannot be exercised until PostgreSQL is available; SQLite behavior is covered.
 
+## Roadmap Phase 12 — Watchlists and viewing progress
+
+- [x] Add profile-scoped film, episode, and series watchlists and playback progress with unique entries, indexed recency, and cascading deletion. Migrations `20261216_08` and `20261216_09` upgrade the local SQLite catalog.
+- [x] Require ownership, PIN unlock, trusted origins for mutations, current publication evidence, and profile age limits. Disabled titles disappear from lists and history.
+- [x] Add `/my-list` and `/history`, including pagination, continue watching, all activity, removal, and confirmed history clearing. The watch page adds and removes saved titles.
+- [x] Sync signed-in playback periodically and on pause, completion, and page hiding; restore the remote position on another device. Guest playback remains local.
+- [x] Add explicit mark watched, season and episode completion, and cancellable next-episode autoplay. Series progress counts only currently visible verified episodes.
+- [x] Backend suite: **50 passed** with FFprobe configured; after adding visibility and migration assertions, the focused catalog/migration suite: **9 passed**. Ruff and TypeScript passed.
+- [x] Full Playwright suite: **9 passed**, including cancellation and navigation for next-episode autoplay. A separate real browser integration: **1 passed**, using two independent sessions and the verified Big Buck Bunny in a disposable SQLite copy, including mark watched.
+- [x] SQLite migrations through `20261216_09` and Alembic schema check passed.
+- [x] The optimized frontend production build passed.
+- [ ] PostgreSQL behavior remains unverified until a PostgreSQL service is available.
+
 ## Verified media
 
 - Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.
@@ -160,4 +173,4 @@ Updated: 2026-12-16
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; local API data remains SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Watchlists, synchronized viewing history, recommendations, operator dashboard, creator workflows, watch parties, PWA, and deployment validation remain to be implemented. Accounts and profiles are covered in Phase 12; series browsing and scoped catalog filtering are covered in Phase 13.
+- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Recommendations, operator dashboard, creator workflows, watch parties, PWA, and deployment validation remain to be implemented.

@@ -247,6 +247,18 @@ def test_series_episode_requires_individual_verified_source_and_admin_permission
         }).json()["total"] == 1
         assert client.get(f"/api/v1/series/{series_id}/seasons/{season_id}/episodes?profile_id={profile_id}").json()
 
+        series_list = f"/api/v1/profiles/{profile_id}/series-watchlist/{series_id}"
+        assert client.put(series_list, headers=origin).json() == {"saved": True}
+        assert client.put(series_list, headers=origin).json() == {"saved": True}
+        assert client.get(f"/api/v1/profiles/{profile_id}/watchlist").json()["items"][0]["series"]["id"] == series_id
+        saved = client.put(f"/api/v1/profiles/{profile_id}/progress/{candidate_id}", headers=origin,
+                           json={"current_time": 90, "duration": 90, "completed": True, "flush": True})
+        assert saved.status_code == 200, saved.text
+        season_progress = client.get(f"/api/v1/profiles/{profile_id}/series-progress/{series_id}")
+        assert season_progress.status_code == 200, season_progress.text
+        assert season_progress.json()["seasons"][0]["completed"] == 1
+        assert season_progress.json()["seasons"][0]["total"] == 1
+
         disabled = client.patch(
             f"/api/v1/admin/series/{series_id}", headers=origin, json={**data, "enabled": False}
         )
@@ -257,6 +269,8 @@ def test_series_episode_requires_individual_verified_source_and_admin_permission
         assert client.get("/api/v1/search", params={
             "q": "A reviewed open series", "content_type": "series",
         }).json()["total"] == 0
+        assert client.get(f"/api/v1/profiles/{profile_id}/watchlist").json()["total"] == 0
+        assert client.get(f"/api/v1/profiles/{profile_id}/series-progress/{series_id}").status_code == 404
     finally:
         app.dependency_overrides.clear()
         client.close()
@@ -321,6 +335,111 @@ def test_search_filters_metadata_paginates_and_tracks_only_real_public_topics() 
             assert client.get("/api/v1/search", params={
                 "min_runtime": 40, "max_runtime": 20,
             }).status_code == 422
+    finally:
+        app.dependency_overrides.clear()
+        client.close()
+
+
+def test_profile_watchlist_and_cross_device_progress_are_private_and_gated() -> None:
+    client, factory = client_with_test_db()
+    origin = {"Origin": "http://localhost:3000"}
+    try:
+        register = client.post("/api/v1/auth/register", headers=origin, json={
+            "email": "library-viewer@example.com",
+            "password": "Forest lights travel 731!",
+            "display_name": "Library Viewer",
+        })
+        assert register.status_code == 201, register.text
+        profile_id = client.get("/api/v1/profiles").json()[0]["id"]
+        public = make_movie("Verified library film", VerificationStatus.VERIFIED)
+        public.content_rating = "all"
+        public.duration_seconds = 1800
+        adult = make_movie("Adult library film", VerificationStatus.VERIFIED)
+        adult.content_rating = "adult"
+        pending = make_movie("Unpublished library candidate", VerificationStatus.PENDING_REVIEW)
+        with factory() as session:
+            add_movie(session, public)
+            add_movie(session, adult)
+            add_movie(session, pending)
+            session.commit()
+            public_id, adult_id, pending_id = public.id, adult.id, pending.id
+
+        watchlist = f"/api/v1/profiles/{profile_id}/watchlist"
+        progress = f"/api/v1/profiles/{profile_id}/progress"
+        assert client.get(watchlist).headers["cache-control"] == "no-store"
+        assert client.put(f"{watchlist}/{pending_id}", headers=origin).status_code == 404
+        assert client.put(f"{watchlist}/{adult_id}", headers=origin).status_code == 200
+        assert client.put(f"{watchlist}/{public_id}").status_code == 403
+        assert client.put(f"{watchlist}/{public_id}", headers=origin).json() == {"saved": True}
+        assert client.put(f"{watchlist}/{public_id}", headers=origin).json() == {"saved": True}
+        listing = client.get(watchlist).json()
+        assert listing["total"] == 2 and {row["movie"]["id"] for row in listing["items"]} == {public_id, adult_id}
+
+        saved = client.put(f"{progress}/{public_id}", headers=origin, json={
+            "current_time": 500, "duration": 1800,
+        })
+        assert saved.status_code == 200, saved.text
+        assert saved.json()["current_time"] == 500
+        throttled = client.put(f"{progress}/{public_id}", headers=origin, json={
+            "current_time": 650, "duration": 1800,
+        })
+        assert throttled.json()["current_time"] == 500
+        flushed = client.put(f"{progress}/{public_id}", headers=origin, json={
+            "current_time": 700, "duration": 1800, "flush": True,
+        })
+        assert flushed.json()["current_time"] == 700
+        assert client.get(f"{progress}/{public_id}").json()["current_time"] == 700
+        assert client.get(f"{progress}?continue_watching=true").json()["total"] == 1
+        completed = client.put(f"{progress}/{public_id}", headers=origin, json={
+            "current_time": 1800, "duration": 1800, "completed": True, "flush": True,
+        })
+        assert completed.json()["completed"] is True
+        assert client.get(f"{progress}?continue_watching=true").json()["items"] == []
+        assert client.get(progress).json()["items"][0]["movie"]["id"] == public_id
+
+        pin_profile = client.post("/api/v1/profiles", headers=origin, json={
+            "display_name": "PIN profile", "age_limit": "teen", "pin": "2468",
+            "account_password": "Forest lights travel 731!",
+        })
+        assert pin_profile.status_code == 201, pin_profile.text
+        pin_id = pin_profile.json()["id"]
+        pin_watchlist = f"/api/v1/profiles/{pin_id}/watchlist"
+        pin_progress = f"/api/v1/profiles/{pin_id}/progress"
+        assert client.get(pin_watchlist).status_code == 403
+        assert client.put(f"{pin_progress}/{public_id}", headers=origin, json={"current_time": 30}).status_code == 403
+        assert client.post(f"/api/v1/profiles/{pin_id}/unlock", headers=origin, json={"pin": "2468"}).status_code == 200
+        assert client.put(f"{pin_progress}/{adult_id}", headers=origin, json={"current_time": 30}).status_code == 404
+        assert client.put(f"{pin_watchlist}/{public_id}", headers=origin).status_code == 200
+        assert client.get(pin_watchlist).json()["total"] == 1
+
+        with factory() as session:
+            published = session.get(Movie, public_id)
+            assert published is not None
+            published.verification_status = VerificationStatus.DISABLED
+            session.commit()
+        assert client.get(watchlist).json()["total"] == 1
+        assert client.get(progress).json()["total"] == 0
+        assert client.get(f"{progress}/{public_id}").status_code == 404
+        with factory() as session:
+            published = session.get(Movie, public_id)
+            assert published is not None
+            published.verification_status = VerificationStatus.VERIFIED
+            session.commit()
+
+        assert client.delete(f"{progress}/{public_id}", headers=origin).status_code == 200
+        assert client.get(progress).json()["total"] == 0
+        assert client.delete(f"{watchlist}/{public_id}", headers=origin).json() == {"saved": False}
+        assert client.get(watchlist).json()["total"] == 1
+
+        client.post("/api/v1/auth/logout", headers=origin)
+        assert client.get(watchlist).status_code == 401
+        other = client.post("/api/v1/auth/register", headers=origin, json={
+            "email": "other-library-viewer@example.com",
+            "password": "Forest lights travel 731!",
+            "display_name": "Other Viewer",
+        })
+        assert other.status_code == 201
+        assert client.get(watchlist).status_code == 404
     finally:
         app.dependency_overrides.clear()
         client.close()

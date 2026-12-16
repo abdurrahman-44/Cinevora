@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import catalog  # noqa: F401 - ensures catalog models are registered
+from app.accounts.library import router as library_router
 from app.accounts.profiles import router as profiles_router
 from app.accounts.routes import router as accounts_router
 from app.catalog.routes import router as catalog_router
@@ -33,6 +34,7 @@ app.include_router(search_router, prefix="/api/v1")
 app.include_router(media_router, prefix="/api/v1")
 app.include_router(accounts_router, prefix="/api/v1")
 app.include_router(profiles_router, prefix="/api/v1")
+app.include_router(library_router, prefix="/api/v1")
 
 
 @app.exception_handler(RequestValidationError)

@@ -88,6 +88,23 @@ def _rating_conditions(age_limit: str | None) -> tuple:
     return ()
 
 
+def verified_movie_conditions(age_limit: str | None = None) -> tuple:
+    """Conditions shared by every profile feature that references playable catalog items."""
+    active_episode = exists(
+        select(Episode.id)
+        .join(Season, Episode.season_id == Season.id)
+        .join(Series, Season.series_id == Series.id)
+        .where(Episode.movie_id == Movie.id, Movie.kind == "episode", Series.enabled.is_(True))
+    )
+    return (
+        Movie.verification_status == VerificationStatus.VERIFIED,
+        Movie.verified_at.is_not(None),
+        or_(Movie.kind == "film", active_episode),
+        *_rating_conditions(age_limit),
+        *_publication_evidence_complete(),
+    )
+
+
 def list_verified_movies(session: Session, age_limit: str | None = None) -> list[Movie]:
     statement = (
         select(Movie)
@@ -104,26 +121,11 @@ def list_verified_movies(session: Session, age_limit: str | None = None) -> list
 
 
 def get_verified_movie(session: Session, movie_id: str, age_limit: str | None = None) -> Movie | None:
-    active_episode = exists(
-        select(Episode.id)
-        .join(Season, Episode.season_id == Season.id)
-        .join(Series, Season.series_id == Series.id)
-        .where(Episode.movie_id == Movie.id, Movie.kind == "episode", Series.enabled.is_(True))
-    )
-    statement = select(Movie).where(
-        Movie.id == movie_id,
-        Movie.verification_status == VerificationStatus.VERIFIED,
-        Movie.verified_at.is_not(None),
-        or_(Movie.kind == "film", active_episode),
-        *_rating_conditions(age_limit),
-        *_publication_evidence_complete(),
-    )
+    statement = select(Movie).where(Movie.id == movie_id, *verified_movie_conditions(age_limit))
     return session.scalar(statement)
 
 
-def list_verified_series(
-    session: Session, *, offset: int = 0, limit: int = 24, age_limit: str | None = None
-) -> list[Series]:
+def verified_series_conditions(age_limit: str | None = None) -> tuple:
     playable = exists(
         select(Episode.id)
         .join(Season, Episode.season_id == Season.id)
@@ -137,14 +139,26 @@ def list_verified_series(
             *_publication_evidence_complete(),
         )
     )
+    return Series.enabled.is_(True), playable
+
+
+def list_verified_series(
+    session: Session, *, offset: int = 0, limit: int = 24, age_limit: str | None = None
+) -> list[Series]:
     statement = (
         select(Series)
-        .where(Series.enabled.is_(True), playable)
+        .where(*verified_series_conditions(age_limit))
         .order_by(Series.title)
         .offset(offset)
         .limit(limit)
     )
     return list(session.scalars(statement))
+
+
+def get_verified_series(session: Session, series_id: str, age_limit: str | None = None) -> Series | None:
+    return session.scalar(
+        select(Series).where(Series.id == series_id, *verified_series_conditions(age_limit))
+    )
 
 
 def list_verified_episodes(
