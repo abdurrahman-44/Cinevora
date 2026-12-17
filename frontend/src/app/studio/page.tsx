@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useAccount } from "@/components/AppProviders";
+import { SubtitleManager } from "@/components/SubtitleManager";
 import { accountRequest, jsonRequest } from "@/lib/account";
 import styles from "../admin/admin.module.css";
 
@@ -131,6 +132,7 @@ function Film({ film, languages, refresh }: { film: Submission; languages: { cod
       {film.processing_status && ` · Processing: ${film.processing_status}`}</p>
       {film.review_notes && <p>{film.review_notes}</p>}
       {action.isError && <p role="alert">{action.error.message}</p>}
+      <SubtitleManager path={`${root}/subtitles`} canUpload={film.status === "draft"} languages={languages} />
       {film.status === "draft" && <details><summary>Edit draft or add artwork</summary>
         <form className={styles.form} onSubmit={editDraft}>
           <label>Draft title<input name="title" required maxLength={240} defaultValue={film.title} /></label>

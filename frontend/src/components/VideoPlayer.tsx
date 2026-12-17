@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { accountRequest, jsonRequest } from "@/lib/account";
+import { useCatalogSubtitles } from "@/lib/subtitles";
 import { isHlsSource, useHlsPlayback } from "./useHlsPlayback";
 import styles from "./VideoPlayer.module.css";
 
@@ -15,6 +16,7 @@ type VideoPlayerProps = {
   profileId?: string | null;
   onComplete?: () => void;
   autoPlay?: boolean;
+  catalogSubtitles?: boolean;
 };
 
 const progressKey = (movieId: string, profileId?: string | null) =>
@@ -30,7 +32,7 @@ function formatTime(seconds: number): string {
     : `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
-export function VideoPlayer({ movieId, title, src, profileId = null, onComplete, autoPlay = false }: VideoPlayerProps) {
+export function VideoPlayer({ movieId, title, src, profileId = null, onComplete, autoPlay = false, catalogSubtitles = false }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastSavedAt = useRef(0);
   const lastRemoteSavedAt = useRef(0);
@@ -50,6 +52,13 @@ export function VideoPlayer({ movieId, title, src, profileId = null, onComplete,
   const [markError, setMarkError] = useState("");
   const onFatal = useCallback(() => setError(true), []);
   const hls = useHlsPlayback(videoRef, src, retry, onFatal);
+  const subtitles = useCatalogSubtitles(catalogSubtitles ? movieId : null, profileId);
+  const captionSettings = subtitles.settings;
+  const captionStyle = {
+    "--caption-color": { white: "#fff", yellow: "#fff273", cyan: "#bef9ff" }[captionSettings.color],
+    "--caption-bg": `rgba(0,0,0,${captionSettings.opacity})`,
+    "--caption-size": { small: "0.82em", normal: "1em", large: "1.27em" }[captionSettings.size],
+  } as CSSProperties;
 
   const saveProgress = useCallback(async (video: HTMLVideoElement, completed = false, flush = false) => {
     if (!Number.isFinite(video.currentTime) || video.currentTime < 0) return false;
@@ -235,7 +244,8 @@ export function VideoPlayer({ movieId, title, src, profileId = null, onComplete,
       <video
         key={retry}
         ref={videoRef}
-        className="video-player"
+        className={`video-player ${styles.captions}`}
+        style={captionStyle}
         src={isHlsSource(src) ? undefined : src}
         controls
         playsInline
@@ -263,7 +273,11 @@ export function VideoPlayer({ movieId, title, src, profileId = null, onComplete,
           onComplete?.();
         }}
         onError={() => setError(true)}
-      />
+      >
+        {subtitles.track && subtitles.objectUrl && <track key={subtitles.objectUrl} kind="captions"
+          label={subtitles.track.label} srcLang={subtitles.track.language_code} src={subtitles.objectUrl}
+          default onLoad={(event) => { event.currentTarget.track.mode = "showing"; }} />}
+      </video>
       <div className={styles.controls} aria-label="Playback controls">
         <button type="button" aria-label={isPlaying ? "Pause" : "Play"} onClick={togglePlayback} disabled={error}>
           {isPlaying ? "Pause" : "Play"}
@@ -295,12 +309,45 @@ export function VideoPlayer({ movieId, title, src, profileId = null, onComplete,
           </select>
         </label>}
         {hls.subtitleTracks.length > 0 && <label className={styles.speed}>Subtitles
-          <select aria-label="Subtitle track" value={hls.subtitle} onChange={(event) => hls.selectSubtitle(Number(event.target.value))}>
+          <select aria-label="Subtitle track" value={hls.subtitle} onChange={(event) => {
+            subtitles.select(""); hls.selectSubtitle(Number(event.target.value));
+          }}>
             <option value={-1}>Off</option>
             {hls.subtitleTracks.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </label>}
+        {subtitles.tracks.length > 0 && <label className={styles.speed}>Catalog subtitles
+          <select aria-label="Catalog subtitles" value={subtitles.track ? subtitles.selected : ""} onChange={(event) => {
+            hls.selectSubtitle(-1); subtitles.select(event.target.value);
+          }}>
+            <option value="">Off</option>
+            {subtitles.tracks.map((track) => <option key={track.id} value={track.id}>{track.label}</option>)}
+          </select>
+        </label>}
       </div>
+      {subtitles.error && <p role="status">{subtitles.error.message}</p>}
+      {subtitles.track && <details className={styles.captionSettings}>
+        <summary>Subtitle settings and credit</summary>
+        <div className={styles.controls}>
+          <label className={styles.speed}>Subtitle size<select value={captionSettings.size}
+            onChange={(event) => subtitles.update({ size: event.target.value as typeof captionSettings.size })}>
+            <option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option>
+          </select></label>
+          <label className={styles.speed}>Subtitle color<select value={captionSettings.color}
+            onChange={(event) => subtitles.update({ color: event.target.value as typeof captionSettings.color })}>
+            <option value="white">White</option><option value="yellow">Yellow</option><option value="cyan">Cyan</option>
+          </select></label>
+          <label className={styles.speed}>Subtitle background
+            <input type="range" min={0} max={1} step={0.05} value={captionSettings.opacity}
+              onChange={(event) => subtitles.update({ opacity: Number(event.target.value) })} />
+          </label>
+          <label className={styles.speed}>Subtitle delay (seconds)
+            <input type="number" min={-5} max={5} step={0.25} value={captionSettings.delay}
+              onChange={(event) => subtitles.update({ delay: Math.min(5, Math.max(-5, Number(event.target.value))) })} />
+          </label>
+        </div>
+        <p>{subtitles.track.attribution} · <a href={subtitles.track.license_url}>{subtitles.track.license_type}</a></p>
+      </details>}
       <label className={styles.seek}>
         <span>{formatTime(currentTime)} <span aria-hidden="true">/</span> {formatTime(duration)}</span>
         <input

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "@/components/AppProviders";
+import { SubtitleManager } from "@/components/SubtitleManager";
 import { accountRequest, api, jsonRequest } from "@/lib/account";
 import type { CreatorProfile, Submission } from "../../studio/page";
 import styles from "../admin.module.css";
@@ -45,6 +46,8 @@ export default function CreatorModeration() {
             target="_blank" rel="noreferrer">{film.license_type}</a> · <a href={film.rights_reference}
             target="_blank" rel="noreferrer">Rights evidence</a></p>
           <blockquote>{film.declaration}</blockquote>
+          {["submitted", "approved", "published"].includes(film.status) &&
+            <SubtitleManager path={`/admin/movies/${film.id}/subtitles`} operator />}
           {film.has_poster && ["submitted", "approved", "published"].includes(film.status) &&
             <img src={`${api}/api/v1/admin/creators/submissions/${film.id}/poster`}
               alt={`Poster for ${film.title}`} width={140} loading="lazy" />}

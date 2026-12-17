@@ -3,6 +3,21 @@
   width: 100%;
 }
 
+.captions::cue {
+  color: var(--caption-color, #fff);
+  background-color: var(--caption-bg, #000b);
+  font-size: var(--caption-size, 1em);
+}
+
+.captionSettings {
+  margin-top: 10px;
+  color: #d1c9e2;
+  font-size: .84rem;
+}
+
+.captionSettings summary { cursor: pointer; }
+.captionSettings input { max-width: 7rem; }
+
 .controls {
   display: flex;
   flex-wrap: wrap;

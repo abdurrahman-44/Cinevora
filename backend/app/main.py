@@ -23,6 +23,9 @@ from app.discovery.routes import public as discovery_router
 from app.media import jobs as media_jobs  # noqa: F401
 from app.media.routes import router as media_router
 from app.parties.routes import router as party_router
+from app.subtitles.routes import admin as subtitle_admin_router
+from app.subtitles.routes import public as subtitle_router
+from app.subtitles.routes import studio as subtitle_studio_router
 
 settings = get_settings()
 
@@ -52,6 +55,9 @@ app.include_router(site_router, prefix="/api/v1")
 app.include_router(creator_router, prefix="/api/v1")
 app.include_router(creator_admin_router, prefix="/api/v1")
 app.include_router(party_router, prefix="/api/v1")
+app.include_router(subtitle_router, prefix="/api/v1")
+app.include_router(subtitle_admin_router, prefix="/api/v1")
+app.include_router(subtitle_studio_router, prefix="/api/v1")
 
 
 @app.exception_handler(RequestValidationError)

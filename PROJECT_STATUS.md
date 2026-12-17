@@ -201,6 +201,14 @@ Updated: 2026-12-16
 - [x] Standard browser regression suite **12 passed**.
 - [ ] Multiworker PostgreSQL and reverse proxy WebSocket behavior require deployment validation. Current synchronization reads durable database state without a Redis service.
 
+## Roadmap Phase 17 — Subtitles
+
+- [x] Add separately licensed WebVTT tracks, bounded SRT conversion, rights review, and digest verification. A public subtitle needs both track approval and a currently playable film.
+- [x] Add creator upload and administrator review. Add native player captions with profile-scoped browser preferences for size, color, background opacity, and delay.
+- [x] Import and approve the official English Sintel sidecar with **26 cues**. The real browser integration **1 passed** against the built frontend and local verified film, covering cue activation, seek, and playback.
+- [x] Backend suite **62 passed** with FFprobe. Focused subtitle tests **6 passed**, and Ruff passed. Standard browser suite **13 passed**. TypeScript, frontend production build, SQLite migration `20261217_16`, and Alembic schema check passed.
+- [ ] Automated translation and native subtitle appearance on Safari remain unverified.
+
 ## Verified media
 
 - The local `media/cinevora.sqlite` database has **12 imported entries** from Blender Open Movies. **8 are published**, including **7 newly verified** title sources. Edge played and sought on all seven new MP4s in the Cinevora player. The local copies passed FFprobe, published with independent rights and playback evidence, and remain outside Git.
@@ -213,4 +221,4 @@ Updated: 2026-12-16
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; local API data remains SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is installed. Creator transcoding, subtitle uploads, PWA installation, and production deployment validation remain outstanding.
+- FFmpeg/FFprobe is installed. Creator transcoding, PWA installation, and production deployment validation remain outstanding.

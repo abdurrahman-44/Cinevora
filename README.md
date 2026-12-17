@@ -42,6 +42,7 @@ Every title needs license, attribution and playback review. The local catalog ha
 See [administration](docs/administration.md) and [media worker](worker/README.md) for operator controls and source checks.
 See [Creator Studio](docs/creator-studio.md) for applications, uploads, processing, moderation and publication.
 See [watch parties](docs/watch-parties.md) for private rooms, playback synchronization, and moderation.
+See [subtitles](docs/subtitles.md) for SRT and WebVTT upload, review, playback preferences, and the official Sintel track.
 
 ## Setup
 

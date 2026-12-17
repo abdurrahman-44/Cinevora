@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { accountRequest, jsonRequest } from "@/lib/account";
 import { useAccount } from "@/components/AppProviders";
+import { SubtitleManager } from "@/components/SubtitleManager";
 import styles from "./admin.module.css";
 
 type Site = { brand_name: string; maintenance: boolean; featured_movie_ids: string[] };
@@ -94,6 +95,7 @@ function SourceDetails({ id, title, change }: { id: string; title: string; chang
   const [approved, setApproved] = useState(false);
   const log = useQuery({ queryKey: ["admin", "verification", id], queryFn: () => accountRequest<Verification[]>(`/admin/movies/${id}/verification`) });
   return <div className={styles.details}><h3>Verification history</h3>
+    <SubtitleManager path={`/admin/movies/${id}/subtitles`} operator />
     {log.isError && <p role="alert">{log.error.message}</p>}
     {log.data?.length === 0 && <p>No verification records.</p>}
     {log.data?.map((v) => <p key={v.id}>{v.passed ? "Passed" : "Failed"} · {new Date(v.checked_at).toLocaleString()} · {v.video_codec ?? "Unknown codec"} {v.error}</p>)}

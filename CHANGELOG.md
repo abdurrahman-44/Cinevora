@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add separately licensed WebVTT tracks and SRT conversion, upload and review in Creator Studio and administration, native caption controls, and the reviewed English Sintel sidecar.
+
 - Add private watch parties with profile and source authorization, durable room state, synchronized playback and seeking, chat, reconnection, and host moderation. Add migration `20261217_15`.
 
 - Import 11 additional official Blender candidates. Seven passed FFprobe, browser playback and seeking, and source-specific license review, bringing the local playable catalog to eight shorts. Add multi-asset browser reviews and exact rendition identifiers where Blender uses a separate file ID.
