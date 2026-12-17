@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     ffprobe_path: str = "ffprobe"
     media_storage_dir: str = "media/verified"
     media_review_enabled: bool = False
+    media_check_interval_seconds: int = 86400
+    media_worker_poll_seconds: int = 30
     cookie_secure: bool = False
     frontend_url: str = "http://localhost:3000"
     smtp_host: str = ""

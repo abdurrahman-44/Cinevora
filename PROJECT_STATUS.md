@@ -172,6 +172,15 @@ Updated: 2026-12-16
 - [x] SQLite upgrade through `20261216_10` and Alembic schema check passed.
 - [x] Optimized frontend production build passed.
 
+## Roadmap Phase 14 — Administration and source health
+
+- [x] Add the protected `/admin` portal with database counts, paginated users, suspension and restoration, privileged role changes, and an audit log.
+- [x] Add platform settings for homepage branding, featured verified titles, and maintenance mode. Restrict catalog and media routes during maintenance while allowing sign-in and administration.
+- [x] Add curated Blender imports, catalog metadata edits, rights decisions, source inspection, and disable controls. Import and technical checks leave publication to the independent evidence gate.
+- [x] Add durable media checks with scheduling, retry backoff and source removal after failure. Configure the worker in both Compose files. Migrations `20261216_11` and `20261216_12` upgraded the local SQLite database and its schema check passed.
+- [x] Backend suite **53 passed** with FFprobe configured. Following the lease and stale-source fix, the focused admin and worker suite **2 passed**. Ruff passed. Browser suite **12 passed**, including the settings UI with intercepted API calls. The production build passed its type and compilation checks.
+- [ ] Live Compose operation and a live browser session with an administrator were not exercised in this phase. The operator UI currently reports saved viewing positions and does not collect cumulative watch duration. Series and episode administration remain available through the existing protected API.
+
 ## Verified media
 
 - Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.
@@ -182,4 +191,4 @@ Updated: 2026-12-16
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; local API data remains SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Operator dashboard, creator workflows, watch parties, PWA, and deployment validation remain to be implemented.
+- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Creator workflows, watch parties, PWA, and deployment validation remain to be implemented.

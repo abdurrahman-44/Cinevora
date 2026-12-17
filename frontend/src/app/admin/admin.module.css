@@ -1,0 +1,20 @@
+.page { max-width: 1160px; margin: auto; padding: 36px 24px 80px; color: #f5f3ff; }
+.page header p, .row p, .metrics span { color: #a1a1aa; }
+.page h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 20px 0 0; }
+.page nav, .paging { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0; }
+.page button, .page select, .form input, .form textarea { color: inherit; background: #181a26; border: 1px solid #37384a; border-radius: 8px; padding: 9px 14px; }
+.page button { cursor: pointer; text-transform: capitalize; }
+.page button[aria-current], .page button:hover { border-color: #a78bfa; }
+.page button:disabled { opacity: .45; cursor: default; }
+.page a { color: #a78bfa; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); gap: 12px; }
+.metrics article, .row, .details { background: #11121c; border: 1px solid #292a38; border-radius: 12px; padding: 16px; }
+.metrics strong, .metrics span { display: block; text-transform: capitalize; }
+.metrics strong { font-size: 1.8rem; margin-top: 6px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.row > div:first-child { flex: 1; }
+.details { flex-basis: 100%; }
+.form { display: grid; gap: 12px; max-width: 520px; margin: 18px 0; }
+.form label { display: grid; gap: 6px; }
+.form button { justify-self: start; }
+.page pre { white-space: pre-wrap; overflow-wrap: anywhere; }

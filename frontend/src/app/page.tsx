@@ -8,6 +8,7 @@ import { SeriesRail } from "@/components/SeriesRail";
 import { useAccount } from "@/components/AppProviders";
 import { useProfileSelection } from "@/lib/account";
 import { DiscoveryRails } from "@/components/DiscoveryFeatures";
+import { useQuery } from "@tanstack/react-query";
 
 type Movie = {
   id: string; title: string; description: string; release_year: number | null; genres: string[];
@@ -66,6 +67,11 @@ export default function Home() {
   const [status, setStatus] = useState<"loading" | "ready" | "offline">("loading");
   const [attempt, setAttempt] = useState(0);
   const account = useAccount();
+  const site = useQuery({ queryKey: ["site"], queryFn: async () => {
+    const response = await fetch(`${api}/api/v1/site`, { cache: "no-store" });
+    if (!response.ok) throw new Error("Site settings unavailable");
+    return response.json() as Promise<{ brand_name: string; maintenance: boolean; featured_movie_ids: string[] }>;
+  } });
   const selectionHydrated = useProfileSelection((state) => state.hydrated);
   const selectionOwner = useProfileSelection((state) => state.accountId);
   const storedProfile = useProfileSelection((state) => state.profileId);
@@ -89,11 +95,12 @@ export default function Home() {
 
   return <main className={styles.page} id="home">
     <header className={styles.header}>
-      <a href="#home" aria-label="Cinevora home"><Brand /></a>
+      <a href="#home" aria-label="Cinevora home">{site.data?.brand_name && site.data.brand_name !== "Cinevora" ? site.data.brand_name : <Brand />}</a>
       <nav className={styles.nav} aria-label="Main navigation"><a href="#catalog">Discover</a><a href="#about">Our promise</a></nav>
       <AccountLink className={styles.browse} />
     </header>
-    <FeaturedFilm movie={movies[0]} />
+    {site.data?.maintenance && <p role="status">Cinevora is temporarily in maintenance mode.</p>}
+    <FeaturedFilm movie={movies.find((movie) => movie.id === site.data?.featured_movie_ids[0]) ?? movies[0]} />
     <DiscoveryRails />
     <section className={styles.catalog} id="catalog" aria-labelledby="catalog-title">
       <div className={styles.sectionHead}>

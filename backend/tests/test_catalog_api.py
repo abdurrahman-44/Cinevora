@@ -7,8 +7,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.accounts.models import Permission, PlaybackProgress, Role, ViewerProfile
+from app.accounts.models import Permission, PlaybackProgress, Role, User, ViewerProfile
 from app.catalog.models import (
+    AuditEvent,
     Genre,
     Language,
     Movie,
@@ -21,6 +22,104 @@ from app.catalog.models import (
 )
 from app.db import Base, get_db
 from app.main import app
+from app.media import worker
+from app.media.jobs import MediaJob
+from app.media.verification import SourceVerificationResult, TransportResult
+
+
+def test_administration_permissions_audit_and_maintenance() -> None:
+    client, factory = client_with_test_db()
+    origin = {"Origin": "http://localhost:3000"}
+    try:
+        with client:
+            assert client.get("/api/v1/admin/dashboard").status_code == 401
+            for email in ("operator@example.com", "viewer@example.com"):
+                response = client.post("/api/v1/auth/register", headers=origin, json={
+                    "email": email, "password": "Forest lights travel 731!", "display_name": "Viewer",
+                })
+                assert response.status_code == 201
+            assert client.get("/api/v1/admin/users").status_code == 403
+            with factory() as db:
+                operator = db.query(User).filter_by(email="operator@example.com").one()
+                viewer = db.query(User).filter_by(email="viewer@example.com").one()
+                operator.role_key = "administrator"
+                viewer_id = viewer.id
+                film = make_movie("Admin film", VerificationStatus.VERIFIED)
+                add_movie(db, film)
+                db.commit()
+                film_id = film.id
+            response = client.post("/api/v1/auth/login", headers=origin, json={
+                "email": "operator@example.com", "password": "Forest lights travel 731!",
+            })
+            assert response.status_code == 200
+            dashboard = client.get("/api/v1/admin/dashboard")
+            assert dashboard.status_code == 200
+            assert dashboard.json()["published_films"] == 1
+            assert client.patch(f"/api/v1/admin/users/{viewer_id}", headers=origin,
+                                json={"role": "administrator"}).status_code == 403
+            assert client.patch(f"/api/v1/admin/users/{viewer_id}", headers=origin,
+                                json={"active": False}).status_code == 200
+            settings = {"brand_name": "Cinevora", "maintenance": True, "featured_movie_ids": [film_id]}
+            assert client.put("/api/v1/admin/settings", json=settings).status_code == 403
+            assert client.put("/api/v1/admin/settings", headers=origin, json=settings).status_code == 200
+            assert client.get("/api/v1/movies").status_code == 503
+            assert client.get("/api/v1/site").json()["maintenance"] is True
+            settings["maintenance"] = False
+            assert client.put("/api/v1/admin/settings", headers=origin, json=settings).status_code == 200
+            imported = client.post("/api/v1/admin/imports/blender", headers=origin,
+                                   json={"video_ids": ["unreviewed-id"]})
+            assert imported.status_code == 200 and "error" in imported.json()[0]
+            assert client.post(f"/api/v1/admin/movies/{film_id}/rights-review", headers=origin,
+                               json={"approved": True, "notes": "Reviewed source license and attribution"}).status_code == 200
+            assert client.post(f"/api/v1/admin/movies/{film_id}/check", headers=origin,
+                               json={}).status_code == 409
+            assert client.post(f"/api/v1/admin/movies/{film_id}/check", headers=origin,
+                               json={"allow_temporary_copy": True}).status_code == 200
+            assert client.get("/api/v1/admin/jobs").json()[0]["status"] == "queued"
+            assert client.post(f"/api/v1/admin/movies/{film_id}/disable", headers=origin,
+                               json={"reason": "Source unavailable"}).status_code == 200
+            assert client.get("/api/v1/movies").json() == []
+            assert client.get("/api/v1/site").json()["featured_movie_ids"] == []
+            with factory() as db:
+                assert db.query(AuditEvent).filter_by(action="movie.disable").count() == 1
+                assert db.query(AuditEvent).filter_by(action="user.update").count() == 1
+    finally:
+        app.dependency_overrides.clear()
+        client.close()
+
+
+def test_media_worker_retries_and_removes_failed_sources(monkeypatch) -> None:
+    client, factory = client_with_test_db()
+    try:
+        monkeypatch.setattr(worker, "SessionLocal", factory)
+        failure = SourceVerificationResult(False, "media.example.invalid",
+            TransportResult(None, None, False, 0, None, "Unavailable"), None, "Unavailable")
+        monkeypatch.setattr(worker, "check_source", lambda *_args: failure)
+        with factory() as db:
+            movie = make_movie("Worker film", VerificationStatus.VERIFIED)
+            add_movie(db, movie)
+            db.commit()
+            movie_id = movie.id
+            worker.schedule_due(db)
+            assert db.query(MediaJob).count() == 0  # Recently verified.
+            worker.queue_check(db, movie, allow_temporary_copy=True)
+            db.commit()
+        for attempt in range(1, 4):
+            assert worker.run_once()
+            with factory() as db:
+                job = db.query(MediaJob).one()
+                assert job.attempts == attempt
+                assert job.status == ("failed" if attempt == 3 else "queued")
+                if attempt < 3:
+                    job.available_at = datetime.now(UTC)
+                    db.commit()
+        with factory() as db:
+            assert db.get(Movie, movie_id).verification_status == VerificationStatus.TEMPORARILY_UNAVAILABLE
+        with client:
+            assert client.get("/api/v1/movies").json() == []
+    finally:
+        app.dependency_overrides.clear()
+        client.close()
 
 
 def make_movie(title: str, status: VerificationStatus) -> Movie:

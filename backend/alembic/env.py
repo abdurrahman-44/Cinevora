@@ -5,9 +5,11 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 from app.accounts import models as account_models  # noqa: F401
+from app.administration import models as administration_models  # noqa: F401
 from app.catalog.models import Movie, PlaybackVerification, RightsReview, SourceVerification  # noqa: F401
 from app.core.config import get_settings
 from app.db import Base
+from app.media import jobs as media_jobs  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

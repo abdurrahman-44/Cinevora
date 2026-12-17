@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the protected administration portal, platform settings and maintenance mode, user management, audited catalog import and rights review, source controls, and durable media checks with a scheduled worker. Add migrations `20261216_11` and `20261216_12`.
+
 - Add profile ratings, explainable recommendations, aggregate co-watching, discovery collections, similar titles, a surprise picker, and a conversational movie finder with an optional Ollama parser. Add migration `20261216_10`.
 
 - Add profile film, episode, and series watchlists, viewing history, cross-device resume, mark watched, season progress, and next-episode autoplay with publication and age checks. Add `/my-list`, `/history`, and migrations `20261216_08` and `20261216_09`.
