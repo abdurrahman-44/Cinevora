@@ -209,6 +209,14 @@ Updated: 2026-12-16
 - [x] Backend suite **62 passed** with FFprobe. Focused subtitle tests **6 passed**, and Ruff passed. Standard browser suite **13 passed**. TypeScript, frontend production build, SQLite migration `20261217_16`, and Alembic schema check passed.
 - [ ] Automated translation and native subtitle appearance on Safari remain unverified.
 
+## Roadmap Phase 18 — Installable PWA and mobile navigation
+
+- [x] Add a standalone manifest, launcher artwork, maskable and Apple icons, and viewport safe-area settings.
+- [x] Add an install entry point when supported, mobile bottom navigation, and a branded offline fallback. The service worker caches only static shell assets.
+- [x] Optimized frontend build passed. One production browser integration passed using a fresh persistent Edge profile with no installability errors. It checked manifest icons, mobile navigation, offline navigation, no media caching, and recovery online.
+- [x] Standard browser regression suite **13 passed**.
+- [ ] Native iOS and Android installation are unverified. Offline playback is unavailable.
+
 ## Verified media
 
 - The local `media/cinevora.sqlite` database has **12 imported entries** from Blender Open Movies. **8 are published**, including **7 newly verified** title sources. Edge played and sought on all seven new MP4s in the Cinevora player. The local copies passed FFprobe, published with independent rights and playback evidence, and remain outside Git.
@@ -221,4 +229,4 @@ Updated: 2026-12-16
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; local API data remains SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is installed. Creator transcoding, PWA installation, and production deployment validation remain outstanding.
+- FFmpeg/FFprobe is installed. Creator transcoding and production deployment validation remain outstanding.

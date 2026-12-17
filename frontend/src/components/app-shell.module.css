@@ -1,0 +1,68 @@
+.nav,
+.mobileSpace {
+  display: none;
+}
+
+.install {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  gap: 1px;
+  z-index: 30;
+  border: 1px solid #b69fff;
+  border-radius: 12px;
+  background: #181a26;
+  box-shadow: 0 10px 30px #0006;
+}
+
+.install button {
+  padding: 12px;
+  border: 0;
+  color: #f5f0ff;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .mobileSpace {
+    display: block;
+    height: calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 5px max(4px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    border-top: 1px solid #393548;
+    background: #11121cf2;
+    backdrop-filter: blur(12px);
+  }
+
+  .nav a {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 3px;
+    color: #d4d0df;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .nav a[aria-current] {
+    color: #d4c1ff;
+    font-weight: 700;
+  }
+
+  .install {
+    right: 12px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+}

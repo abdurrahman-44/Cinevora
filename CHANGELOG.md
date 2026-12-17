@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an installable manifest, launcher icons, mobile bottom navigation, and an offline screen with a service worker that caches only the shell assets.
+
 - Add separately licensed WebVTT tracks and SRT conversion, upload and review in Creator Studio and administration, native caption controls, and the reviewed English Sintel sidecar.
 
 - Add private watch parties with profile and source authorization, durable room state, synchronized playback and seeking, chat, reconnection, and host moderation. Add migration `20261217_15`.

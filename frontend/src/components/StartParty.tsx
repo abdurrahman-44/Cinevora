@@ -13,7 +13,7 @@ export function StartParty({ movieId, profileId }: { movieId: string; profileId:
     onSuccess: ({ code }) => router.push(`/party/${code}`),
   });
   return <>
-    <button type="button" className="player-button" disabled={start.isPending} onClick={() => start.mutate()}>
+    <button type="button" className="library-action" disabled={start.isPending} onClick={() => start.mutate()}>
       {start.isPending ? "Creating room…" : "Start watch party"}
     </button>
     {start.isError && <p role="alert">{start.error.message}</p>}

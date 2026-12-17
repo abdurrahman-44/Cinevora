@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090F">
+  <title>Cinevora offline</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 20% 12%, #18162d, #08090f 60%); }
+    main { width: min(32rem, calc(100% - 3rem)); padding: 2rem 0; }
+    img { width: 52px; height: 52px; }
+    h1 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1.05; margin: 1.25rem 0; }
+    p { color: #bdb9cc; line-height: 1.5; }
+    a { display: inline-block; padding: .75em 1em; margin-top: .5rem; border-radius: .5em; color: #141025; background: #c0a7ff; font-weight: 700; }
+    a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/cinevora-mark.svg" alt="Cinevora">
+    <h1>You’re offline.</h1>
+    <p>Reconnect to browse the catalog, use your profiles, and watch films.</p>
+    <a href="/">Try again</a>
+  </main>
+</body>
+</html>

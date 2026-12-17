@@ -43,6 +43,7 @@ See [administration](docs/administration.md) and [media worker](worker/README.md
 See [Creator Studio](docs/creator-studio.md) for applications, uploads, processing, moderation and publication.
 See [watch parties](docs/watch-parties.md) for private rooms, playback synchronization, and moderation.
 See [subtitles](docs/subtitles.md) for SRT and WebVTT upload, review, playback preferences, and the official Sintel track.
+See [installing Cinevora](docs/pwa.md) for the PWA, mobile navigation, and the offline screen.
 
 ## Setup
 
