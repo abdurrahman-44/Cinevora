@@ -64,7 +64,7 @@ class CheckInput(BaseModel):
 
 class ImportInput(BaseModel):
     video_ids: list[str] = Field(min_length=1, max_length=10)
-    resolution: int = Field(default=240, ge=240, le=1080)
+    resolution: int | None = Field(default=None, ge=240, le=1080)
 
 
 class RightsInput(BaseModel):

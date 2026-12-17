@@ -4,7 +4,7 @@ import argparse
 
 from app.catalog.importing import import_candidate
 from app.catalog.models import VerificationStatus
-from app.catalog.providers.blender import BlenderProviderError, fetch_blender_candidate
+from app.catalog.providers.blender import PROJECTS, BlenderProviderError, fetch_blender_candidate
 from app.core.config import get_settings
 from app.db import SessionLocal
 from app.media.local import asset_url, ingest_authorized_mp4
@@ -15,13 +15,15 @@ from app.media.verification import MediaVerificationError
 def main() -> int:
     parser = argparse.ArgumentParser(description="Ingest a licensed Blender MP4 for local review")
     parser.add_argument("video_id")
-    parser.add_argument("--resolution", type=int, default=240, choices=[240, 360, 480, 720, 1080])
+    parser.add_argument("--resolution", type=int, choices=[240, 360, 480, 720, 1080])
     parser.add_argument("--allow-persistent-copy", action="store_true", required=True,
                         help="Confirm the license permits storing this source locally")
     args = parser.parse_args()
     settings = get_settings()
     try:
         candidate = fetch_blender_candidate(args.video_id, args.resolution)
+        if not PROJECTS[args.video_id].license_confirmed:
+            raise BlenderProviderError("Resolve the release's specific license before making a persistent copy")
         result = ingest_authorized_mp4(
             candidate.playback_url,
             allowed_hosts={host.strip() for host in settings.media_allowed_hosts.split(",") if host.strip()},

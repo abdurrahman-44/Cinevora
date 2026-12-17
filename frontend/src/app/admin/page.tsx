@@ -119,11 +119,12 @@ function BlenderImport() {
   const projects = useQuery({ queryKey: ["admin", "blender"], queryFn: () =>
     accountRequest<{ video_id: string; title: string; license_url: string; rights_reference: string }[]>("/admin/imports/blender") });
   const run = useMutation({ mutationFn: () => accountRequest<{ video_id: string; error?: string; created?: boolean }[]>(
-    "/admin/imports/blender", jsonRequest("POST", { video_ids: selected, resolution: 240 })),
+    "/admin/imports/blender", jsonRequest("POST", { video_ids: selected })),
     onSuccess: async () => { setSelected([]); await client.invalidateQueries({ queryKey: ["admin", "catalog"] }); } });
   return <details className={styles.details}><summary>Import Blender titles</summary>
-    <p>Imported titles remain unavailable until rights and playback are verified.</p>
+    <p>Select up to 10 titles. Imported films remain unavailable until rights and playback are verified.</p>
     {projects.data?.map((p) => <p key={p.video_id}><label><input type="checkbox" checked={selected.includes(p.video_id)}
+      disabled={selected.length >= 10 && !selected.includes(p.video_id)}
       onChange={(e) => setSelected(e.target.checked ? [...selected, p.video_id] : selected.filter((id) => id !== p.video_id))} /> {p.title}</label> · <a href={p.license_url}>License</a></p>)}
     <button disabled={!selected.length || run.isPending} onClick={() => run.mutate()}>Import selected</button>
     {run.error && <p role="alert">{run.error.message}</p>}

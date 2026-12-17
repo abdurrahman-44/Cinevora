@@ -1,5 +1,30 @@
 import { expect, test } from "@playwright/test";
 
+test("serves the expanded verified catalog with review access disabled", async ({ request }) => {
+  test.skip(process.env.CINEVORA_TEST_EXPANDED_CATALOG !== "1", "Requires the eight locally reviewed titles");
+  const api = "http://127.0.0.1:8000";
+  const response = await request.get(`${api}/api/v1/movies`);
+  expect(response.ok()).toBe(true);
+  const films = await response.json() as {
+    title: string; playback_url: string; license_url: string; attribution: string; rights_holder: string;
+  }[];
+  expect(films.map((film) => film.title)).toEqual(expect.arrayContaining([
+    "Big Buck Bunny", "Sintel", "Tears of Steel", "Elephants Dream", "Cosmos Laundromat: First Cycle",
+    "Spring", "Coffee Run", "Wing It!",
+  ]));
+  for (const title of ["Charge", "Sprite Fright", "Caminandes: Gran Dillama", "Caminandes: Llamigos"]) {
+    expect(films.map((film) => film.title)).not.toContain(title);
+  }
+  for (const film of films.filter((entry) => entry.playback_url.startsWith("/api/v1/media/"))) {
+    expect(film.license_url).toMatch(/^https:\/\/creativecommons\.org\/licenses\//);
+    expect(film.attribution).toBeTruthy();
+    expect(film.rights_holder).toBeTruthy();
+    const range = await request.get(`${api}${film.playback_url}`, { headers: { Range: "bytes=0-0" } });
+    expect(range.status()).toBe(206);
+    expect((await range.body()).length).toBe(1);
+  }
+});
+
 test("plays a published licensed film from the public catalog", async ({ page, request }) => {
   test.skip(process.env.CINEVORA_TEST_PUBLIC_CATALOG !== "1", "Requires the locally published catalog");
   const response = await request.get("http://127.0.0.1:8000/api/v1/movies");
@@ -14,7 +39,7 @@ test("plays a published licensed film from the public catalog", async ({ page, r
 
   await page.goto("/");
   await page.getByRole("link", { name: /Watch film/ }).first().waitFor();
-  await page.goto(`/watch/${movie.id}`);
+  await page.goto(`/watch/${movie.id}`, { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: movie.title })).toBeVisible();
   await expect(page.getByRole("link", { name: "CC BY 3.0" })).toBeVisible();
   const video = page.getByTestId("video-player");

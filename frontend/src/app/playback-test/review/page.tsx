@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import { VideoPlayer } from "@/components/VideoPlayer";
 
 // This route is isolated from the public catalog and exists only in development.
-export default function ReviewPlaybackPage() {
-  const localAsset = process.env.CINEVORA_REVIEW_LOCAL_ASSET;
+export default async function ReviewPlaybackPage({ searchParams }: { searchParams: Promise<{ asset?: string }> }) {
+  const { asset } = await searchParams;
+  const localAsset = asset && process.env.CINEVORA_REVIEW_ASSETS?.split(",").includes(asset)
+    ? asset : process.env.CINEVORA_REVIEW_LOCAL_ASSET;
   const resolution = process.env.CINEVORA_REVIEW_SOURCE === "blender-bbb-240" ? 240
     : process.env.CINEVORA_REVIEW_SOURCE === "blender-bbb-480" ? 480 : null;
   const validLocalAsset = localAsset && /^[0-9a-f]{64}$/.test(localAsset) ? localAsset : null;

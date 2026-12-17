@@ -4,6 +4,7 @@ import process from "node:process";
 import { resolve } from "node:path";
 
 const localAsset = process.env.CINEVORA_REVIEW_LOCAL_ASSET;
+const localAssets = process.env.CINEVORA_REVIEW_ASSETS;
 const publicCatalog = process.env.CINEVORA_TEST_PUBLIC_CATALOG === "1";
 const accounts = process.env.CINEVORA_TEST_ACCOUNTS === "1";
 const library = process.env.CINEVORA_TEST_LIBRARY === "1";
@@ -25,7 +26,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: [
-    ...(localAsset || publicCatalog || accounts || library || studio ? [{
+    ...(localAsset || localAssets || publicCatalog || accounts || library || studio ? [{
       command: accounts || library || studio ? "uv run --project backend python backend/scripts/run_test_api.py" : "uv run --project backend uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000",
       cwd: resolve(".."), url: "http://127.0.0.1:8000/health", reuseExistingServer: false,
       env: { APP_ENV: "development", MEDIA_REVIEW_ENABLED: publicCatalog ? "false" : "true",
@@ -37,7 +38,8 @@ export default defineConfig({
     stdout: "pipe",
     stderr: "pipe",
     env: { CINEVORA_REVIEW_SOURCE: process.env.CINEVORA_REVIEW_SOURCE ?? "blender-bbb-480",
-      CINEVORA_REVIEW_LOCAL_ASSET: localAsset ?? "", NEXT_PUBLIC_API_URL: "http://127.0.0.1:8000" },
+      CINEVORA_REVIEW_LOCAL_ASSET: localAsset ?? "", CINEVORA_REVIEW_ASSETS: localAssets ?? "",
+      NEXT_PUBLIC_API_URL: "http://127.0.0.1:8000" },
     reuseExistingServer: false,
     timeout: 300_000,
     },

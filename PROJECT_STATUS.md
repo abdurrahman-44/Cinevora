@@ -193,8 +193,10 @@ Updated: 2026-12-16
 
 ## Verified media
 
-- Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.
-- The separate Wikimedia Commons `Big Buck Bunny alt.webm` candidate remains unimported and unpublished after its seek failed. No other titles are published.
+- The local `media/cinevora.sqlite` database has **12 imported entries** from Blender Open Movies. **8 are published**, including **7 newly verified** title sources. Edge played and sought on all seven new MP4s in the Cinevora player. The local copies passed FFprobe, published with independent rights and playback evidence, and remain outside Git.
+- Published licenses are **3 CC BY 3.0**, **1 CC BY 2.5**, and **4 CC BY 4.0**. The selected Cosmos Laundromat release displays CC BY 4.0 in its credits. See [the Blender review](docs/blender-catalog.md) for exact rights sources.
+- **4 Blender candidates** remain unavailable pending license review. The separate Commons `Big Buck Bunny alt.webm` remains unimported and unpublished after its seek failed. The current catalog has no feature-length films.
+- Public integration with review access disabled passed **2 tests**, checking all eight published records and byte ranges, excluding the four pending titles, and playing and seeking in the public watch page.
 
 ## Blockers and remaining work
 

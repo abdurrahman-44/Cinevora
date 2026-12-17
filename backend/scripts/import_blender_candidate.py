@@ -14,7 +14,7 @@ from app.media.verification import MediaVerificationError, verify_direct_media
 def main() -> int:
     parser = argparse.ArgumentParser(description="Import or inspect a curated official Blender video")
     parser.add_argument("video_id")
-    parser.add_argument("--resolution", type=int, default=480, choices=[240, 360, 480, 720, 1080])
+    parser.add_argument("--resolution", type=int, choices=[240, 360, 480, 720, 1080])
     parser.add_argument("--inspect", action="store_true", help="Verify source without writing to the database")
     parser.add_argument("--allow-temporary-copy", action="store_true", help="Permit a licensed FFprobe copy")
     args = parser.parse_args()
