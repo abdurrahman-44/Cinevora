@@ -1,5 +1,7 @@
 "use client";
 
+import { posterSrc } from "@/lib/artwork";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { accountRequest, jsonRequest, useProfileSelection } from "@/lib/account";
@@ -112,7 +114,7 @@ export function ProfileLibrary({ mode }: { mode: "watchlist" | "history" }) {
           const percent = progress && progress.duration > 0 ? Math.min(100, Math.round(progress.current_time / progress.duration * 100)) : 0;
           return <article className={styles.card} key={movie.id}>
             <a className={styles.poster} href={href} aria-label={`Open ${movie.title}`}>
-              <img src={movie.poster_url ?? "/poster-fallback.svg"} alt="" loading="lazy" />
+              <img src={posterSrc(movie.poster_url)} alt="" loading="lazy" />
             </a>
             <div className={styles.cardBody}>
               <p className={styles.meta}>{movie.release_year ?? "Independent"} · {movie.kind === "episode" ? "Episode" : movie.kind === "series" ? "Series" : movie.genres.slice(0, 2).join(" / ")}</p>

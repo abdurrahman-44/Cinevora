@@ -40,6 +40,7 @@ The current Windows environment has Node.js/npm and Python 3.14.5 through `uv`. 
 Public accessibility does not establish redistribution rights. Each title needs license, attribution and playback review. The locally published Big Buck Bunny is from the [official Blender channel](https://video.blender.org/videos/watch/6402b77c-b61f-4a06-96ca-c8420a2becf4), licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); the [project license](https://peach.blender.org/about/) and full credits were reviewed. See [verification report](docs/media-verification-report.md), [artwork attribution](docs/artwork.md), and [local media operations](docs/local-media.md). The Commons candidate remains unpublished. TMDB metadata is never a video source.
 
 See [administration](docs/administration.md) and [media worker](worker/README.md) for operator controls and source checks.
+See [Creator Studio](docs/creator-studio.md) for applications, uploads, processing, moderation and publication.
 
 ## Setup
 

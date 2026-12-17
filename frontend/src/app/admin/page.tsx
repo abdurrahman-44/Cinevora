@@ -36,7 +36,7 @@ export default function AdminPage() {
   if (account.isLoading) return <main className={styles.page}>Checking access…</main>;
   if (!allowed) return <main className={styles.page}><h1>Administration</h1><p>Administrator access is required.</p><a href="/account">Go to account</a></main>;
   return <main className={styles.page}>
-    <header><a href="/">← Cinevora</a><h1>Administration</h1><p>Manage the platform and review its activity.</p></header>
+    <header><a href="/">← Cinevora</a><h1>Administration</h1><p><a href="/admin/creators">Creator moderation</a></p></header>
     <nav aria-label="Administration sections">{(["overview", "users", "catalog", "jobs", "settings", "audit"] as const).map((item) =>
       <button key={item} aria-current={tab === item ? "page" : undefined} onClick={() => switchTab(item)}>{item}</button>)}</nav>
     {message && <p role="status">{message}</p>}

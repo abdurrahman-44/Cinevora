@@ -25,13 +25,18 @@ def serve_media(digest: str, request: Request, session: Session = Depends(get_db
     settings = get_settings()
     if not SHA256.fullmatch(digest):
         raise HTTPException(status_code=404)
-    movie = session.scalar(select(Movie).where(Movie.asset_sha256 == digest, Movie.playback_url == asset_url(digest)))
-    published = movie is not None and get_verified_movie(session, movie.id) is not None
     review = (settings.app_env == "development" and settings.media_review_enabled
               and request.client is not None and request.client.host in {"127.0.0.1", "::1"})
-    if movie is None or not (published or review):
+    ids = session.scalars(select(Movie.id).where(
+        Movie.asset_sha256 == digest, Movie.playback_url == asset_url(digest)
+    )).all()
+    if not ids or (not review and not any(get_verified_movie(session, id) for id in ids)):
         raise HTTPException(status_code=404)
-    path = asset_path(settings.media_storage_dir, digest)
+    return stream_asset(digest)
+
+
+def stream_asset(digest: str) -> FileResponse:
+    path = asset_path(get_settings().media_storage_dir, digest)
     if not path.is_file() or path.is_symlink():
         raise HTTPException(status_code=404)
     info = path.stat()

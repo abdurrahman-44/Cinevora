@@ -15,7 +15,7 @@ export class ApiError extends Error {
 
 async function rawRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
-  if (options.body) headers.set("Content-Type", "application/json");
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const response = await fetch(`${api}/api/v1${path}`, { ...options, headers, credentials: "include", cache: "no-store" });
   if (!response.ok) {
     let message = "The request could not be completed.";

@@ -181,6 +181,16 @@ Updated: 2026-12-16
 - [x] Backend suite **53 passed** with FFprobe configured. Following the lease and stale-source fix, the focused admin and worker suite **2 passed**. Ruff passed. Browser suite **12 passed**, including the settings UI with intercepted API calls. The production build passed its type and compilation checks.
 - [ ] Live Compose operation and a live browser session with an administrator were not exercised in this phase. The operator UI currently reports saved viewing positions and does not collect cumulative watch duration. Series and episode administration remain available through the existing protected API.
 
+## Roadmap Phase 15 — Creator Studio
+
+- [x] Add viewer applications, operator approval, creator profiles, and film drafts with language, genre and license selection.
+- [x] Add bounded MP4 uploads and PNG artwork. Validate and strip PNG metadata. Keep draft media and artwork out of the public catalog.
+- [x] Add an operator queue for rights review, background FFprobe, protected previews, and an independent browser report bound to the same media. Publishing requires all three evidence records.
+- [x] Add creator withdrawal and viewing counts. Account deletion also withdraws the creator's films.
+- [x] Local SQLite migrations through `20261217_14` and Alembic schema check passed. Backend suite **54 passed** with FFprobe configured. Creator routes, scripts and tests passed Ruff. TypeScript passed.
+- [x] Optimized frontend build passed. A real Playwright test against the built frontend and disposable API passed the application, upload, FFprobe, independent browser playback and seek, publication, public playback, and creator withdrawal flow.
+- [ ] Automatic transcoding and creator subtitle uploads remain outstanding. The worker currently validates finished MP4 files.
+
 ## Verified media
 
 - Published and imported in the local `media/cinevora.sqlite` database: **1** (Big Buck Bunny, Blender Open Movies, CC BY 3.0). The database and 52,991,998-byte licensed asset are excluded from Git; a fresh deployment requires the documented import and review steps.

@@ -1,5 +1,7 @@
 "use client";
 
+import { posterSrc } from "@/lib/artwork";
+
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Clapperboard, Search, SlidersHorizontal } from "lucide-react";
 import { AccountLink } from "@/components/AccountLink";
@@ -283,7 +285,7 @@ export default function DiscoverPage() {
         <div className={styles.grid}>
           {results.items.map((item) => <article className={styles.card} key={`${item.kind}-${item.id}`}>
             <a className={styles.image} href={item.kind === "series" ? `/series/${item.id}` : `/watch/${item.id}`} aria-label={`${item.kind === "series" ? "View series" : "Watch film"}: ${item.title}`}>
-              {item.poster_url ? <img src={item.poster_url} alt="" loading="lazy" /> : <span className={styles.posterFallback}>{item.kind === "series" ? "SERIES" : "CINEVORA"}</span>}
+              {item.poster_url ? <img src={posterSrc(item.poster_url)} alt="" loading="lazy" /> : <span className={styles.posterFallback}>{item.kind === "series" ? "SERIES" : "CINEVORA"}</span>}
             </a>
             <div className={styles.cardBody}>
               <p className={styles.meta}>{item.kind} {item.release_year ? `· ${item.release_year}` : ""}{item.duration_seconds ? ` · ${Math.round(item.duration_seconds / 60)} min` : ""}</p>

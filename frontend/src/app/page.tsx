@@ -8,6 +8,7 @@ import { SeriesRail } from "@/components/SeriesRail";
 import { useAccount } from "@/components/AppProviders";
 import { useProfileSelection } from "@/lib/account";
 import { DiscoveryRails } from "@/components/DiscoveryFeatures";
+import { posterSrc } from "@/lib/artwork";
 import { useQuery } from "@tanstack/react-query";
 
 type Movie = {
@@ -37,7 +38,7 @@ function FeaturedFilm({ movie }: { movie?: Movie }) {
     <div className={styles.heroVisual}>
       <div className={styles.orbit} aria-hidden="true" />
       <div className={styles.frame}>
-        {movie?.poster_url ? <img src={movie.poster_url} alt="" className={styles.heroImage} /> : <div className={styles.abstractArt}><i /><b /></div>}
+        {movie?.poster_url ? <img src={posterSrc(movie.poster_url)} alt="" className={styles.heroImage} /> : <div className={styles.abstractArt}><i /><b /></div>}
         <div className={styles.frameCaption}><span>CINEVORA / FILM INDEX</span><span>{movie ? "FEATURE 01" : "OPEN CINEMA"}</span></div>
       </div>
       <span className={styles.visualLabel}>{movie?.poster_url ? <>Film still · {movie.attribution} · <a href={movie.license_url}>{movie.license_type}</a></> : "01 / OPEN SCREEN"}</span>
@@ -48,7 +49,7 @@ function FeaturedFilm({ movie }: { movie?: Movie }) {
 function FilmCard({ movie }: { movie: Movie }) {
   return <article className={styles.card}>
     <a className={styles.cardImage} href={`/watch/${movie.id}`} aria-label={`Watch ${movie.title}`}>
-      <img src={movie.poster_url ?? "/poster-fallback.svg"} alt="" loading="lazy" />
+      <img src={posterSrc(movie.poster_url)} alt="" loading="lazy" />
       <span className={styles.cardPlay}><Play size={17} fill="currentColor" /></span>
     </a>
     <div className={styles.cardBody}>

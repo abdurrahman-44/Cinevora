@@ -16,6 +16,8 @@ from app.catalog.series_routes import admin as catalog_admin_router
 from app.catalog.series_routes import episodes as episodes_router
 from app.catalog.series_routes import public as series_router
 from app.core.config import get_settings
+from app.creators.routes import admin as creator_admin_router
+from app.creators.routes import router as creator_router
 from app.discovery.routes import private as ratings_router
 from app.discovery.routes import public as discovery_router
 from app.media import jobs as media_jobs  # noqa: F401
@@ -46,6 +48,8 @@ app.include_router(discovery_router, prefix="/api/v1", dependencies=public_catal
 app.include_router(ratings_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(site_router, prefix="/api/v1")
+app.include_router(creator_router, prefix="/api/v1")
+app.include_router(creator_admin_router, prefix="/api/v1")
 
 
 @app.exception_handler(RequestValidationError)
@@ -58,7 +62,7 @@ async def validation_error(_request, error: RequestValidationError):
 @app.middleware("http")
 async def account_cache_headers(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith(("/api/v1/auth", "/api/v1/profiles", "/api/v1/admin")):
+    if request.url.path.startswith(("/api/v1/auth", "/api/v1/profiles", "/api/v1/admin", "/api/v1/creators")):
         response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response

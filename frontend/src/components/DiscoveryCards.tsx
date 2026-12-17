@@ -2,6 +2,7 @@
 
 import { useAccount } from "@/components/AppProviders";
 import { useProfileSelection } from "@/lib/account";
+import { posterSrc } from "@/lib/artwork";
 import type { DiscoveryTitle } from "@/lib/discovery";
 import styles from "./discovery.module.css";
 
@@ -16,7 +17,7 @@ export function useViewerProfile() {
 export function TitleCard({ item }: { item: DiscoveryTitle }) {
   return <article className={styles.card}>
     <a className={styles.poster} href={`/watch/${item.id}`} aria-label={`Watch ${item.title}`}>
-      <img src={item.poster_url ?? "/poster-fallback.svg"} alt="" loading="lazy" />
+      <img src={posterSrc(item.poster_url)} alt="" loading="lazy" />
     </a>
     <div className={styles.cardBody}><p className={styles.meta}>{item.release_year ?? "Independent"} · {item.genres.slice(0, 2).join(" / ")}</p>
       <h3><a href={`/watch/${item.id}`}>{item.title}</a></h3>

@@ -30,7 +30,8 @@ export function AccountDashboard({ account }: { account: Account }) {
   return <>
     <div className={styles.panel}><div className={styles.sectionTitle}><div><p className={styles.kicker}>Signed in</p><h2>{account.email}</h2></div>
       <button className={styles.textButton} onClick={() => void action("/auth/logout", "POST", undefined, true)}>Sign out</button></div>
-      <p className={styles.muted}>Account role: {account.role.replaceAll("_", " ")}</p></div>
+      <p className={styles.muted}>Account role: {account.role.replaceAll("_", " ")}</p>
+      <a className={styles.textButton} href="/studio">Creator studio</a></div>
     <ProfileManager account={account} />
     <section className={styles.section}><p className={styles.kicker}>Viewing space</p><h2>Profile library</h2>
       <div className={styles.row}><a className={styles.textButton} href="/my-list">My List</a><a className={styles.textButton} href="/history">Watch history</a></div>

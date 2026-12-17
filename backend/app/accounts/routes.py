@@ -36,7 +36,9 @@ from app.accounts.security import (
     trusted_origin,
     verify_secret,
 )
+from app.catalog.models import Movie, VerificationStatus
 from app.core.config import get_settings
+from app.creators.models import CreatorSubmission
 from app.db import get_db
 
 router = APIRouter(prefix="/auth", tags=["accounts"])
@@ -219,6 +221,12 @@ def delete_account(
     db: Session = Depends(get_db),
 ):
     confirm_password(principal.user, data.password.get_secret_value(), request, db)
+    submissions = select(CreatorSubmission.movie_id).where(CreatorSubmission.creator_id == principal.user.id)
+    db.execute(update(Movie).where(Movie.id.in_(submissions)).values(
+        verification_status=VerificationStatus.DISABLED, verified_at=None,
+    ))
+    db.execute(update(CreatorSubmission).where(CreatorSubmission.creator_id == principal.user.id)
+               .values(status="withdrawn"))
     db.delete(principal.user)
     db.commit()
     clear_auth_cookies(response)

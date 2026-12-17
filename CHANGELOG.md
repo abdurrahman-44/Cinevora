@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Creator Studio with reviewed applications, draft editing, rights declarations, bounded MP4 and PNG uploads, source processing, protected previews, independent playback evidence, audited publication and withdrawal, and viewing counts.
+
 - Add the protected administration portal, platform settings and maintenance mode, user management, audited catalog import and rights review, source controls, and durable media checks with a scheduled worker. Add migrations `20261216_11` and `20261216_12`.
 
 - Add profile ratings, explainable recommendations, aggregate co-watching, discovery collections, similar titles, a surprise picker, and a conversational movie finder with an optional Ollama parser. Add migration `20261216_10`.

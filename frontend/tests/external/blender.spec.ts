@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-test("reviews the official Big Buck Bunny source in the Cinevora player", async ({ page }, testInfo) => {
+test("reviews an authorized source in the Cinevora player", async ({ page }, testInfo) => {
   test.skip(process.env.CINEVORA_TEST_PUBLIC_CATALOG === "1", "Public catalog check runs separately");
   const mediaRequests: string[] = [];
   page.on("response", (response) => {
@@ -13,14 +13,14 @@ test("reviews the official Big Buck Bunny source in the Cinevora player", async 
   page.on("requestfailed", (request) => {
     if (request.url().includes("video.blender.org/object-storage/")) mediaRequests.push(request.failure()?.errorText ?? "failed");
   });
-  await page.goto("/playback-test/review");
+  await page.goto("/playback-test/review", { waitUntil: "domcontentloaded" });
   const video = page.getByTestId("video-player");
   await expect(page.getByText("Playback ready", { exact: true })).toBeVisible();
   const metadata = await video.evaluate((element) => {
     const media = element as HTMLVideoElement;
     return { duration: media.duration, width: media.videoWidth, height: media.videoHeight, error: media.error?.code ?? null };
   });
-  expect(metadata.duration).toBeGreaterThan(600);
+  expect(metadata.duration).toBeGreaterThan(3);
   expect(metadata.width).toBeGreaterThan(0);
   expect(metadata.height).toBeGreaterThan(0);
   expect(metadata.error).toBeNull();
@@ -58,7 +58,7 @@ test("reviews the official Big Buck Bunny source in the Cinevora player", async 
   expect(await video.evaluate((element) => (element as HTMLVideoElement).error)).toBeNull();
 
   if (process.env.CINEVORA_REVIEW_LOCAL_ASSET) {
-    const creditsTime = metadata.duration - 14;
+    const creditsTime = Math.max(metadata.duration * 0.75, metadata.duration - 14);
     await video.evaluate((element, time) => { (element as HTMLVideoElement).currentTime = time; }, creditsTime);
     await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime), { timeout: 45_000 })
       .toBeGreaterThan(creditsTime + 1);

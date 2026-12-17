@@ -1,5 +1,6 @@
 """Run an isolated, disposable API for browser integration tests."""
 
+import json
 import os
 import sqlite3
 import subprocess
@@ -17,9 +18,11 @@ def main() -> int:
         if catalog_db:
             # Read the verified catalog from a snapshot; all test mutations stay in the temp DB.
             source_uri = f"{Path(catalog_db).resolve().as_uri()}?mode=ro"
-            with closing(sqlite3.connect(source_uri, uri=True)) as source:
-                with closing(sqlite3.connect(database)) as destination:
-                    source.backup(destination)
+            with (
+                closing(sqlite3.connect(source_uri, uri=True)) as source,
+                closing(sqlite3.connect(database)) as destination,
+            ):
+                source.backup(destination)
         env = {
             **os.environ,
             "DATABASE_URL": f"sqlite:///{database}",
@@ -35,6 +38,24 @@ def main() -> int:
             env=env,
             check=True,
         )
+        studio_manifest = os.environ.get("CINEVORA_TEST_STUDIO_MANIFEST")
+        if studio_manifest:
+            env["MEDIA_STORAGE_DIR"] = str(Path(temporary) / "media")
+            env["FFPROBE_PATH"] = os.environ.get("CINEVORA_TEST_FFPROBE", "ffprobe")
+            subprocess.run([sys.executable, "-c", """
+import os
+from app import catalog
+from app.accounts.models import User
+from app.accounts.security import hash_secret
+from app.db import SessionLocal
+with SessionLocal() as db:
+    db.add(User(email="studio-operator@example.com", role_key="administrator",
+                password_hash=hash_secret(os.environ["CINEVORA_TEST_STUDIO_PASSWORD"])))
+    db.commit()
+"""], cwd=root, env=env, check=True)
+            Path(studio_manifest).write_text(json.dumps({
+                key: env[key] for key in ("DATABASE_URL", "MEDIA_STORAGE_DIR", "FFPROBE_PATH")
+            }), encoding="utf-8")
         return subprocess.call(
             [
                 sys.executable,
