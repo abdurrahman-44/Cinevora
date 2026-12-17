@@ -22,6 +22,7 @@ from app.discovery.routes import private as ratings_router
 from app.discovery.routes import public as discovery_router
 from app.media import jobs as media_jobs  # noqa: F401
 from app.media.routes import router as media_router
+from app.parties.routes import router as party_router
 
 settings = get_settings()
 
@@ -50,6 +51,7 @@ app.include_router(admin_router, prefix="/api/v1")
 app.include_router(site_router, prefix="/api/v1")
 app.include_router(creator_router, prefix="/api/v1")
 app.include_router(creator_admin_router, prefix="/api/v1")
+app.include_router(party_router, prefix="/api/v1")
 
 
 @app.exception_handler(RequestValidationError)

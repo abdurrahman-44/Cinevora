@@ -123,6 +123,6 @@ export default function Home() {
       <div><h2>Free to watch should mean <em>free to trust.</em></h2><p>Every film is checked for its source, license and playable video before it reaches the collection.</p></div>
       <ShieldCheck className={styles.promiseIcon} size={35} />
     </section>
-    <footer className={styles.footer}><Brand /><span>Unlimited Entertainment. Zero Subscriptions.</span><a href="/discover">Search and filters</a><a href="/my-list">My List</a><a href="/history">Watch history</a><a href="#home">Back to top ↑</a></footer>
+    <footer className={styles.footer}><Brand /><span>Unlimited Entertainment. Zero Subscriptions.</span><a href="/discover">Search and filters</a><a href="/my-list">My List</a><a href="/history">Watch history</a><a href="/party">Watch parties</a><a href="#home">Back to top ↑</a></footer>
   </main>;
 }

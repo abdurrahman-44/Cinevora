@@ -1,0 +1,13 @@
+.page { max-width: 1360px; margin: auto; padding: 28px 20px 60px; color: #f5f3ff; }
+.page a { color: #a78bfa; }
+.grid { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(260px, 1fr); gap: 22px; }
+.aside { padding: 15px; border: 1px solid #292a38; border-radius: 12px; background: #11121c; }
+.video { width: 100%; aspect-ratio: 16 / 9; background: #08090f; border-radius: 12px; }
+.buttons { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.page button, .page input { border: 1px solid #37384a; border-radius: 8px; padding: 8px 12px; background: #181a26; color: inherit; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: .5; cursor: default; }
+.page label { display: grid; gap: 4px; }
+.chat { max-height: 320px; overflow: auto; overflow-wrap: anywhere; padding-inline-start: 20px; }
+.chat li { margin: 6px 0; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }

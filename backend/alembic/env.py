@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.creators import models as creator_models  # noqa: F401
 from app.db import Base
 from app.media import jobs as media_jobs  # noqa: F401
+from app.parties import models as party_models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

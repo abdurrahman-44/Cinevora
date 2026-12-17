@@ -8,6 +8,7 @@ const localAssets = process.env.CINEVORA_REVIEW_ASSETS;
 const publicCatalog = process.env.CINEVORA_TEST_PUBLIC_CATALOG === "1";
 const accounts = process.env.CINEVORA_TEST_ACCOUNTS === "1";
 const library = process.env.CINEVORA_TEST_LIBRARY === "1";
+const parties = process.env.CINEVORA_TEST_PARTIES === "1";
 const studio = !!process.env.CINEVORA_TEST_STUDIO_MANIFEST;
 const builtFrontend = process.env.CINEVORA_TEST_PRODUCTION_FRONTEND === "1";
 if (studio) process.env.CINEVORA_TEST_STUDIO_PASSWORD ??= randomBytes(24).toString("hex");
@@ -26,8 +27,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: [
-    ...(localAsset || localAssets || publicCatalog || accounts || library || studio ? [{
-      command: accounts || library || studio ? "uv run --project backend python backend/scripts/run_test_api.py" : "uv run --project backend uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000",
+    ...(localAsset || localAssets || publicCatalog || accounts || library || studio || parties ? [{
+      command: accounts || library || studio || parties ? "uv run --project backend python backend/scripts/run_test_api.py" : "uv run --project backend uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000",
       cwd: resolve(".."), url: "http://127.0.0.1:8000/health", reuseExistingServer: false,
       env: { APP_ENV: "development", MEDIA_REVIEW_ENABLED: publicCatalog ? "false" : "true",
         ALLOWED_ORIGINS: "http://127.0.0.1:3001" }, timeout: 120_000,

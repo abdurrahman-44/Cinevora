@@ -191,6 +191,16 @@ Updated: 2026-12-16
 - [x] Optimized frontend build passed. A real Playwright test against the built frontend and disposable API passed the application, upload, FFprobe, independent browser playback and seek, publication, public playback, and creator withdrawal flow.
 - [ ] Automatic transcoding and creator subtitle uploads remain outstanding. The worker currently validates finished MP4 files.
 
+## Roadmap Phase 16 — Watch parties
+
+- [x] Add private rooms, invite codes, membership, a participant list, and live chat backed by the database. Host commands control playback, seeking, moderation, and room closure.
+- [x] Check account, profile PIN and age access, browser origin, maintenance state, and publication evidence at the WebSocket. Each browser streams the licensed film independently.
+- [x] Add room creation to the watch page and a join page. Clients correct playback drift and reconnect with current room state.
+- [x] SQLite migration `20261217_15` and Alembic schema check passed. Full backend suite **56 passed** with FFprobe and Ruff passed. Focused catalog and party tests **9 passed**. Optimized frontend build passed.
+- [x] Real Playwright integration **1 passed** with two independent browser sessions and the verified Big Buck Bunny file. It covered play, pause, seek, chat, reload, mute, and closure.
+- [x] Standard browser regression suite **12 passed**.
+- [ ] Multiworker PostgreSQL and reverse proxy WebSocket behavior require deployment validation. Current synchronization reads durable database state without a Redis service.
+
 ## Verified media
 
 - The local `media/cinevora.sqlite` database has **12 imported entries** from Blender Open Movies. **8 are published**, including **7 newly verified** title sources. Edge played and sought on all seven new MP4s in the Cinevora player. The local copies passed FFprobe, published with independent rights and playback evidence, and remain outside Git.
@@ -203,4 +213,4 @@ Updated: 2026-12-16
 - Docker, PostgreSQL, and Redis are unavailable, so Compose and PostgreSQL deployment remain unverified. The API tests use an in-memory SQLite database.
 - Frontend and API previously returned HTTP 200 locally at `http://localhost:3000` and `http://localhost:8000`; local API data remains SQLite rather than PostgreSQL.
 - The browser confirmed a decoded synthetic test frame and working local player controls. The screenshot was inspected during the session but is not stored as a repository artifact.
-- FFmpeg/FFprobe is installed. The Commons candidate remains unapproved; the separate Blender local copy passed the recorded checks. Creator workflows, watch parties, PWA, and deployment validation remain to be implemented.
+- FFmpeg/FFprobe is installed. Creator transcoding, subtitle uploads, PWA installation, and production deployment validation remain outstanding.
