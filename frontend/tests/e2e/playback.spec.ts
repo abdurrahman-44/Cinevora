@@ -64,11 +64,13 @@ test("saves and restores the local resume point after reload", async ({ page }) 
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect.poll(() => player.evaluate((element) => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(2);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
-  const saved = await page.evaluate(() => {
+  const savedProgress = () => page.evaluate(() => {
     const value = window.localStorage.getItem("cinevora:playback:local-playback-smoke-test");
     return value ? JSON.parse(value) as { currentTime: number; completed: boolean } : null;
   });
-  expect(saved?.currentTime).toBeGreaterThan(2);
+  // Chromium dispatches the pause event after the click has returned.
+  await expect.poll(async () => (await savedProgress())?.currentTime ?? 0).toBeGreaterThan(2);
+  const saved = await savedProgress();
   expect(saved?.completed).toBe(false);
 
   await page.reload();
